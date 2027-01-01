@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pot lookbook</title>
+<meta name="claude:search" content="A reference lookbook of over 4,000 openly licensed ceramics photos from museums and Wikimedia Commons, for studying painted and worked surfaces. Combine surface labels such as painted, carved, slip, lustre or animals, filter by form, place, museum and colour, switch the grid to measured outlines, open a piece for its size, source and licence, and pick favourites. Cobalt and white. Also known as a pottery image library, mood board or pattern reference.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IM+Fell+English&display=swap">
+<style>
+:root{color-scheme:light;--cobalt:#1c338f;--deep:#122262;--ink:#11183a;--paper:#fff;--pale:#e6e9f5;--blush:#ffb9a6;--line:#d5d8e6;--soft:#525a7d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:var(--pale);cursor:pointer;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600}
+button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;font-size:16px;width:100%}
+a{color:var(--cobalt)}
+:focus-visible{outline:3px solid #e8704f;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--cobalt);color:#fff;padding:20px max(16px,2.5vw) 18px}
+header>div{display:flex;flex-wrap:wrap;align-items:end;gap:6px 24px;justify-content:space-between}
+h1{font:400 clamp(34px,5vw,48px)/1.05 "IM Fell English",Georgia,serif;margin:0}
+header p{margin:0;max-width:56ch}
+#bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px max(16px,2.5vw);display:grid;gap:8px}
+#row{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));gap:8px}
+#row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#surf{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:thin}#surf button{flex:none;border-radius:22px;min-height:40px;font-weight:500}#surf small{font-size:13px;opacity:.7;margin-left:4px}
+#vw{display:flex;background:var(--pale);border-radius:8px}#vw button{padding:0 12px}#kf{display:flex;gap:8px}#kf input{max-width:340px}#like{display:flex;align-items:center;gap:12px;margin:0;background:#ffe3da;border-radius:8px;padding:4px 4px 4px 14px;font-weight:600}#like button{margin-left:auto;background:#fff;min-height:38px}#n{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft)}
+#cols{display:flex;gap:2px}
+#cols button{width:36px;padding:0;background:none;display:grid;place-items:center}
+#cols i{width:24px;height:24px;border-radius:50%;border:1px solid #0003}
+#cols [aria-pressed=true]{background:none}#cols [aria-pressed=true] i{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--cobalt)}
+@media(max-width:760px){#row{grid-template-columns:1fr 1fr}#row>:first-child{grid-column:1/-1}#bar{position:static}}
+</style>
+<header><div><h1>Pot lookbook</h1><p id="sub">Openly licensed photos of painted, carved and glazed surfaces.</p></div></header>
+<nav id="bar" aria-label="Filters">
+  <div id="row">
+    <input id="q" type="search" placeholder="Search title, clay, glaze, maker" aria-label="Search">
+    <select id="ff" aria-label="Form"></select><select id="fr" aria-label="Place"></select><select id="fe" aria-label="Period"></select><select id="fs" aria-label="Museum"></select>
+    <select id="so" aria-label="Order"><option value="">Mixed order</option><option value="shuf">Shuffle</option><option value="old">Oldest first</option><option value="new">Newest first</option><option value="tall">Tall and narrow first</option><option value="wide">Low and wide first</option><option value="big">Largest first</option><option value="small">Smallest first</option></select>
+  </div>
+  <div id="surf" role="group" aria-label="Surface"></div>
+  <form id="kf" hidden><input id="kn" maxlength="60" placeholder="Name this collection" aria-label="Collection name"><button class="go">Save</button><button type="button" id="kx">Cancel</button></form>
+  <p id="like" hidden><span></span><button id="lx">Stop</button></p>
+  <div id="row2">
+    <div id="vw" role="group" aria-label="View"><button data-v="photo" aria-pressed="true">Photos</button><button data-v="out" aria-pressed="false">Outlines</button><button data-v="time" aria-pressed="false">Timeline</button><button data-v="sets" aria-pressed="false">Collections</button></div><button id="bp" aria-pressed="false">Picks <span id="np">0</span></button>
+    <div id="cols" role="group" aria-label="Colour"></div><button id="clr" hidden>Clear filters</button><button id="keep" hidden>Save as collection</button><span id="n" role="status"></span>
+  </div>
+</nav>
+
+<style>
+.scroll{overflow-x:auto}.t{display:block;padding:0;border-radius:0;min-height:0;background:var(--pale) no-repeat;aspect-ratio:1}
+#time table{border-collapse:separate;border-spacing:4px;font-size:14px}#time th{font-weight:600;text-align:left;vertical-align:bottom;padding:6px 4px}
+#time tbody th{position:sticky;left:0;z-index:2;background:#fff;width:128px;min-width:128px;vertical-align:top}#time td{padding:0;min-width:118px;width:118px;vertical-align:top}
+#time .cell{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:118px;padding:0;background:none;border-radius:0;text-align:left;min-height:0}#time .cell i{aspect-ratio:1;background:var(--pale) no-repeat}#time .cell b{grid-column:1/-1;font-size:13px;color:var(--cobalt);padding:2px 0 8px}
+@media(max-width:600px){#time tbody th{width:84px;min-width:84px;font-size:13px}}
+#sets{padding:10px max(16px,2.5vw) 40px}#sets h2{font:400 30px/1.1 "IM Fell English",Georgia,serif;margin:28px 0 4px;color:var(--cobalt)}
+.set{margin:18px 0 0}.set header{all:unset;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.set h3{margin:0;font-size:18px}.set p{margin:0;color:var(--soft);font-size:15px}.set .more{margin-left:auto;min-height:38px}.strip{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:thin}.strip .t{flex:none;width:118px}
+#g{position:relative;margin:4px;min-height:60vh;overflow:clip}
+.c{position:absolute;left:0;top:0;background:var(--pale) no-repeat}
+.c>button:first-child{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;padding:0;outline-offset:-4px}
+.c span{position:absolute;inset:auto 0 0;padding:18px 44px 7px 9px;font-size:13px;line-height:1.25;font-weight:600;color:#fff;background:linear-gradient(#0000,#000a);text-align:left;opacity:0;pointer-events:none;transition:opacity .15s}
+.c:hover span,.c:focus-within span{opacity:1}
+.c svg.o{position:absolute;inset:9%;width:82%;height:82%;fill:var(--cobalt)}
+.c svg.o .h{fill:#8fa0dc}.out .c{background:var(--pale)!important}.out .c span{color:#fff;background:var(--deep);padding-top:7px}.out .pk svg{stroke:#fff}
+.pk{position:absolute;right:4px;bottom:4px;width:44px;padding:0;background:none;color:#fff;opacity:0}
+.pk svg{width:24px;height:24px;fill:#0006;stroke:#fff;stroke-width:1.6;display:block;margin:auto}
+.c:hover .pk,.c:focus-within .pk,.pk[aria-pressed=true]{opacity:1;background:none}
+.pk[aria-pressed=true] svg{fill:var(--blush);stroke:var(--deep)}
+@media(hover:none){.pk{opacity:1}}
+
+#none{padding:40px 16px;text-align:center}
+footer{background:var(--deep);color:#fff;padding:26px max(16px,2.5vw);font-size:15px}footer p{max-width:74ch;margin:0 0 10px}footer a{color:#fff}
+</style>
+<main><section id="time" class="scroll" hidden></section><section id="sets" hidden></section><div id="g"></div><p id="none" hidden></p></main>
+<footer><p>Photos come from open-access museum collections and Wikimedia Commons. Museum photos are marked CC0 or public domain by the museum. Wikimedia photos each carry their own licence: where it says CC BY or CC BY-SA, credit the photographer if you publish it. Photos from the Tokyo, Kyoto and Kyushu national museums come from <a href="https://colbase.nich.go.jp/">ColBase</a> and need that credit too.</p><p>The licence covers the photo. It is not permission from a living maker, or from the community a pot belongs to. Use this for study, and check the source page before you publish or sell anything based on one.</p></footer>
+
+<style>
+dialog{border:0;padding:0;width:min(1080px,96vw);max-height:94dvh;border-radius:14px;color:var(--ink);background:#fff;overflow:auto}
+dialog::backdrop{background:#0b1438cc}
+#d{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr)}
+#ph{position:relative;background:var(--pale);display:grid;place-items:center;aspect-ratio:1}
+#ph canvas{width:100%;height:100%;object-fit:contain}
+#tx{padding:22px;display:flex;flex-direction:column;gap:12px}
+#tx h2{font:400 28px/1.12 "IM Fell English",Georgia,serif;margin:0;padding-right:44px;overflow-wrap:anywhere}
+#tx dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:5px 10px;margin:0;font-size:15px}#tx dt{color:var(--soft)}#tx dd{margin:0;overflow-wrap:anywhere}
+#prof{height:150px;background:var(--cobalt);border-radius:10px;padding:12px}#prof svg{display:block;width:100%;height:100%;overflow:visible}#prof text{fill:#fff;font-size:13px;font-weight:600}
+#ex{padding:0 22px 24px}#ex section{border-top:1px solid var(--line);padding:14px 0 4px}#ex h3{margin:0;font-size:17px}#ex header{all:unset;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}#ex p{margin:0;color:var(--soft);font-size:14px}#ex .more{margin-left:auto;min-height:36px}
+#ex .strip figure{margin:0;flex:none;width:104px;font-size:13px;line-height:1.25}#ex .strip .t{width:104px}#ex .strip figcaption{padding:4px 2px}#ex .me .t{outline:4px solid #e8704f;outline-offset:-4px}#ex .me figcaption{font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.go{background:var(--cobalt);color:#fff}
+#x{position:absolute;right:10px;top:10px;width:44px;padding:0;font-size:22px;z-index:2}
+#msg{font-size:14px;color:var(--soft);min-height:1.5em;margin:0}
+@media(max-width:720px){#d{grid-template-columns:1fr}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><button id="x" aria-label="Close">×</button><div id="d"><div id="ph"><canvas id="cv" width="640" height="640" role="img"></canvas></div>
+<div id="tx"><h2 id="dt"></h2><dl id="dl"></dl><div id="prof"></div><div class="acts"><button id="dp" aria-pressed="false">Pick</button><button id="cp" class="go">Copy photo</button><button id="sv" hidden>Save photo</button></div><p id="msg" role="status"></p><div class="acts"><button id="pv">Previous</button><button id="nx">Next</button></div></div></div><div id="ex"></div></dialog>
+
+<script>{
+const $=i=>document.getElementById(i),G=$('g');
+// Thumb sheets hold 5x8 pots, photo sheets 4x4, detail files 200. A pot's slot ("a123") is its place in batch a and never moves.
+const COL={White:'#f4f1ea',Grey:'#9a9a98',Black:'#1b1a1a',Brown:'#9a6a45',Red:'#a8402c',Yellow:'#e0b32c',Green:'#7d9b82',Blue:'#3350a8'};
+const cap=s=>s[0].toUpperCase()+s.slice(1),num=n=>n.toLocaleString('en-AU');
+let D=[],V=[],cur=null,at=-1,col='',outl=false,view='photo',like=null,only=false,seed=1,db=null,dl=null,cols=1,size=1,tok=0;
+const surf=new Set(),sets=new Map(),picks=new Set(),ID=new Map(),SL=new Map(),live=new Map(),det=new Map();
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)a in e?e[a]=p[a]:e.setAttribute(a,p[a]);e.append(...k);return e};
+const NS='http://www.w3.org/2000/svg',sv=(t,a,...k)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);e.append(...k);return e};
+// outline: 40 half-widths, foot to rim, as a share of the height; last characters are the widest value
+const prof=x=>{if(!x.p)return null;if(typeof x.p==='string'){const m=+x.p.slice(40);x.p=[...x.p.slice(0,40)].map(c=>(c.charCodeAt(0)-48)/70*m)}return x.p};
+const path=(p,s=100)=>{const n=p.length-1,P=p.map((v,i)=>[v*s,s-i/n*s]);return 'M'+[...P.map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)),...P.reverse().map(([x,y])=>(-x).toFixed(1)+' '+y.toFixed(1))].join('L')+'Z'};
+// handles, spouts, lids: polygons as [x,y] pairs in thousandths of the cut-out's height; x from the centre line, y from the foot
+const extra=(x,s=100)=>(x.hp||[]).map(q=>{let d='';for(let i=0;i<q.length;i+=2)d+=(i?'L':'M')+(q[i]*s/1000).toFixed(1)+' '+(s-q[i+1]*s/1000).toFixed(1);return d+'Z'}).join('');
+const wide=x=>{const m=Math.max(...prof(x))*100,e=(x.hp||[]).flatMap(q=>q.filter((_,i)=>!(i%2)).map(v=>Math.abs(v)/10)),t=(x.hp||[]).flatMap(q=>q.filter((_,i)=>i%2).map(v=>v/10));return[Math.max(m,...e),Math.max(100,...t)]};
+const shape=x=>{const[m,t]=wide(x),w=Math.max(t/2,m);return sv('svg',{class:'o',viewBox:`${-w} ${100-2*w} ${2*w} ${2*w}`,'aria-hidden':'true'},sv('path',{d:extra(x),class:'h'}),sv('path',{d:path(prof(x))}))};
+const heart=()=>sv('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},sv('path',{d:'M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11.2-8.5 11.2Z'}));
+const thumb=(e,x)=>{const k=x.i%40;e.style.backgroundImage=`url(t/${x.b}${Math.floor(x.i/40)}.webp)`;e.style.backgroundSize='500% 800%';e.style.backgroundPosition=`${k%5/4*100}% ${Math.floor(k/5)/7*100}%`};
+function card(x,k){
+  const c=el('div',{className:'c'});c.dataset.id=x.id;c.append(el('button',{'aria-label':x.t,onclick:()=>open(x,k)}));
+  if(outl)c.append(shape(x));else thumb(c,x);
+  c.append(el('span',{},x.t.length>70?x.t.slice(0,68)+'…':x.t));
+  const b=el('button',{className:'pk','aria-label':'Pick '+x.t,onclick:()=>pick(x.id)});b.setAttribute('aria-pressed',picks.has(x.id));b.append(heart());c.append(b);return c;
+}
+// only rows near the screen exist in the page
+function layout(){if(G.hidden)return;const w=G.clientWidth,gap=4;cols=w<600?3:Math.max(3,Math.floor((w+gap)/(168+gap)));size=(w-gap*(cols-1))/cols+gap;G.style.height=Math.ceil(V.length/cols)*size+'px';for(const[k,n]of live)place(n,k);draw()}
+function place(n,k){n.style.width=n.style.height=size-4+'px';n.style.transform=`translate(${k%cols*size}px,${Math.floor(k/cols)*size}px)`}
+function draw(){if(G.hidden)return;
+  const y=-G.getBoundingClientRect().top,a=Math.max(0,Math.floor((y-500)/size))*cols,b=Math.min(V.length,Math.ceil((y+innerHeight+500)/size)*cols);
+  for(const[k,n]of live)if((k<a||k>=b)&&!n.contains(document.activeElement)){n.remove();live.delete(k)}
+  let prev=null;for(let k=a;k<b;k++){let n=live.get(k);if(!n){n=card(V[k],k);place(n,k);live.set(k,n);prev?prev.after(n):G.prepend(n)}prev=n}
+}
+let raf=0;addEventListener('scroll',()=>{raf||=requestAnimationFrame(()=>{raf=0;draw()})},{passive:true});
+const ro=new ResizeObserver(layout);ro.observe(G);addEventListener('resize',draw);
+const rnd=i=>{let t=Math.imul(i+1,2654435761)^Math.imul(seed,1597334677);t=Math.imul(t^t>>>15,t|1);return(t^t>>>14)>>>0};
+function run(){
+  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),f=$('ff').value,r=$('fr').value,u=$('fs').value,e_=$('fe').value,s=$('so').value,era=e_===''?null:ERA[e_];
+  V=D.filter(x=>(!f||x.f===f)&&(!r||x.r===r)&&(!u||x.sr===u)&&(!era||inEra(x,era))&&[...surf].every(t=>(x.tag||[]).includes(t))&&(!col||x.c===col)&&(!only||picks.has(x.id))&&(!outl||x.p)&&q.every(w=>x.find.includes(w)));
+  const by=k=>V.sort((a,b)=>k(a)-k(b)||a.o-b.o);
+  if(s==='shuf')by(x=>rnd(x.n_));if(s==='tall')by(x=>x.k||x.top?9:-x.ar);if(s==='wide')by(x=>x.k||x.top?99:x.ar);
+  if(s==='big')by(x=>-(x.h||0));if(s==='small')by(x=>x.h||1e9);
+  if(like){const o=new Map(like.ids.map((i,n)=>[i,n]));V=V.filter(x=>o.has(x.id));if(!s)V.sort((a,b)=>o.get(a.id)-o.get(b.id))}
+  if(s==='old'||s==='new')V=V.filter(x=>x.y).sort((a,b)=>(s==='old'?1:-1)*(mid(a)-mid(b))||a.o-b.o);
+  $('like').hidden=!like;if(like)$('like').firstElementChild.textContent=like.label;
+  const grid=view==='photo'||view==='out';G.hidden=!grid;$('time').hidden=view!=='time';$('sets').hidden=view!=='sets';
+  if(view==='time')timeline();if(view==='sets')showSets();
+  live.clear();G.replaceChildren();G.classList.toggle('out',outl);layout();
+  if(view!=='sets')$('n').textContent=num(V.length)+(V.length===1?' photo':' photos');
+  const on=!!(q.length||f||r||u||era||surf.size||col||like);$('clr').hidden=!(on||only||s);$('keep').hidden=!on||only||view==='sets';if(!on)$('kf').hidden=true;
+  $('none').hidden=!!V.length||view==='sets';$('none').textContent=only&&!picks.size?'No picks yet. Tap the heart on a photo to keep it here.':'Nothing matches all of those. Clear a filter to see more.';
+}
+const local=()=>{try{localStorage.setItem('pl-picks',JSON.stringify([...picks]))}catch{}};
+function paint(){for(const n of live.values())n.querySelector('.pk').setAttribute('aria-pressed',picks.has(n.dataset.id));$('np').textContent=picks.size;if(cur){const on=picks.has(cur.id);$('dp').setAttribute('aria-pressed',on);$('dp').textContent=on?'Picked':'Pick'}}
+async function pick(id){
+  const on=!picks.has(id);on?picks.add(id):picks.delete(id);paint();if(!db){local();return}
+  try{const d=db.doc('picks/'+id);on?await d.set({at:Date.now()}):await d.delete()}catch{on?picks.delete(id):picks.add(id);paint();$('msg').textContent='That pick could not be saved. Try again.'}
+}
+const details=x=>{const u=`d/${x.b}${Math.floor(x.i/200)}.json`;if(!det.has(u))det.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>new Map(a.map(y=>[y.id,y]))).catch(e=>{det.delete(u);throw e}));return det.get(u).then(m=>m.get(x.id))};
+// ---- time
+const ERA=[[-99999,-1001,'Before 1000 BCE'],[-1000,-1,'1000 BCE to 1 CE'],[0,499,'1 to 500'],[500,999,'500 to 1000'],[1000,1299,'1000 to 1300'],[1300,1499,'1300 to 1500'],[1500,1599,'1500s'],[1600,1699,'1600s'],[1700,1799,'1700s'],[1800,1899,'1800s'],[1900,9999,'1900 on']];
+const mid=x=>x.y?(x.y[0]+x.y[1])/2:NaN,inEra=(x,e)=>x.y&&mid(x)>=e[0]&&mid(x)<e[1]+1;
+const yr=x=>{if(!x.y)return'';const[a,b]=x.y,f=v=>v<0?-v+' BCE':v<1000?v+' CE':''+v;if(a===b)return f(a);if(b-a===99&&a>=0)return a<1000?f(a)+' on':a+'s';return'about '+f(Math.round(mid(x)/(b-a>40?50:10))*(b-a>40?50:10)||1)};
+const RG=['China','Korea','Japan','Southeast Asia','South Asia','Islamic world & West Asia','Ancient Mediterranean','Europe','Ancient Egypt & Africa','Indigenous & Ancient Americas','United States'];
+const tile=(x,f)=>{const b=el('button',{className:'t','aria-label':x.t,title:x.t,onclick:f});thumb(b,x);return b};
+// spread: take n items evenly through a list
+const spread=(l,n)=>l.length<=n?l:Array.from({length:n},(_,i)=>l[Math.round(i*(l.length-1)/(n-1))]);
+function timeline(){
+  const m=new Map;let no=0;for(const x of V){const e=ERA.findIndex(z=>inEra(x,z));if(e<0||!RG.includes(x.r)){no++;continue}const k=x.r+e;m.has(k)?m.get(k).push(x):m.set(k,[x])}
+  const cs=ERA.map((e,i)=>i).filter(i=>RG.some(r=>m.has(r+i))),T=el('table',{},el('thead',{},el('tr',{},el('th'),...cs.map(i=>el('th',{scope:'col'},ERA[i][2])))),el('tbody',{},...RG.filter(r=>cs.some(i=>m.has(r+i))).map(r=>el('tr',{},el('th',{scope:'row'},r),...cs.map(i=>{const l=m.get(r+i),d=el('td');if(l){const b=el('button',{className:'cell','aria-label':`${r}, ${ERA[i][2]}, ${l.length} photos`,onclick:()=>go({...state(),r,e:''+i})});b.append(...l.slice(0,4).map(x=>{const t=el('i');thumb(t,x);return t}),el('b',{},num(l.length)));d.append(b)}return d})))));
+  $('time').replaceChildren(T);if(no)$('time').append(el('p',{style:'padding:4px 16px;margin:0;color:var(--soft)'},`${num(no)} more have no known date or place.`));
+}
+// ---- collections
+const START=[['Surface',[['Animals in blue and white','Brushed creatures, from dragons to rabbits',{surf:['Animals','Blue and white']}],['Scratched, carved and combed','Pattern cut into the clay',{surf:['Carved and incised']}],['Slip, inlay and sgraffito','Drawing with liquid clay',{surf:['Slip, inlay and sgraffito']}],['Glaze left to move','Splashes, runs and pools',{surf:['Glaze effects']}],['Geometry','Bands, checks and lattices',{surf:['Geometric']}]]],
+['Period',[['The 1600s, everywhere','One century across the world',{e:'7'},'time'],['1000 to 1300','Side by side across regions',{e:'4'},'time'],['Before 1000 BCE','The oldest pots here',{e:'0',so:'old'}]]],
+['Region',[['Japan through time','Oldest to newest',{r:'Japan',so:'old'}],['Islamic world and West Asia through time','Oldest to newest',{r:'Islamic world & West Asia',so:'old'}],['The Americas before Europe arrived, and after','Oldest to newest',{r:'Indigenous & Ancient Americas',so:'old'}],['Korea through time','Oldest to newest',{r:'Korea',so:'old'}]]],
+['Same form, different takes',[['The bottle','From squat to slender',{f:'bottle',so:'wide'}],['The tea bowl','From low to upright',{f:'teabowl',so:'wide'}],['The jug','From round to tall',{f:'jug',so:'wide'}],['The bowl','From shallow to deep',{f:'bowl',so:'wide'}]]],
+['Placed in history',[['Blue and white through time','In date order, across every region',{surf:['Blue and white'],so:'old'},'time'],['Celadon through time','In date order',{surf:['Celadon'],so:'old'},'time'],['Lustre and gold through time','In date order',{surf:['Lustre and gold'],so:'old'},'time'],['Animals through time','How each place drew them',{surf:['Animals'],so:'old'},'time']]]];
+const match=o=>{const e=o.e?ERA[o.e]:null,q=(o.q||'').toLowerCase().split(/\s+/).filter(Boolean),k=o.like&&new Map(o.like.ids.map((i,n)=>[i,n]));let l=D.filter(x=>(!o.f||x.f===o.f)&&(!o.r||x.r===o.r)&&(!o.u||x.sr===o.u)&&(!e||inEra(x,e))&&(!o.col||x.c===o.col)&&(o.surf||[]).every(t=>(x.tag||[]).includes(t))&&(!k||k.has(x.id))&&q.every(w=>x.find.includes(w)));if(k)l.sort((a,b)=>k.get(a.id)-k.get(b.id));if(o.so==='old'||o.so==='new')l=l.filter(x=>x.y).sort((a,b)=>mid(a)-mid(b));if(o.so==='wide')l=l.filter(x=>!x.top&&x.p).sort((a,b)=>a.ar-b.ar);return l};
+function row(n,sub,o,v,id){const l=match(o),s=el('article',{className:'set'}),show=o.so&&o.so!=='shuf'||o.e?spread(l,14):l.slice(0,14);
+  s.append(el('header',{},el('h3',{},n),el('p',{},sub?sub+'. '+num(l.length)+' photos':num(l.length)+' photos'),...(id?[el('button',{className:'more',onclick:async()=>{const was=sets.get(id);sets.delete(id);run();try{if(db)await db.doc('sets/'+id).delete();else keepLocal()}catch{sets.set(id,was);run()}}},'Remove')]:[]),el('button',{className:id?'':'more',onclick:()=>go(o,v||'photo')},v==='time'?'Open timeline':'Open')));
+  s.append(el('div',{className:'strip'},...show.map(x=>tile(x,()=>open(x,-1)))));return s}
+let built=null;
+function showSets(){
+  const mine=el('div',{},el('h2',{},'Yours'));if(!sets.size)mine.append(el('p',{style:'color:var(--soft);margin:6px 0'},'None yet. Filter the photos, or open a pot and choose See all, then Save as collection.'));
+  for(const[id,s]of[...sets].sort((a,b)=>b[1].at-a[1].at)){let o;try{o=JSON.parse(s.f)}catch{continue}mine.append(row(s.name,'',o,s.view,id))}
+  built||=START.map(([h,l])=>el('div',{},el('h2',{},h),...l.map(a=>row(...a))));$('sets').replaceChildren(mine,...built);$('n').textContent=`${sets.size+START.flatMap(a=>a[1]).length} collections`;
+}
+// ---- explore from one pot
+const gap=(a,b)=>{const p=prof(a),q=prof(b);let s=0;const m=Math.max(...p),n=Math.max(...q);for(let i=0;i<40;i++)s+=Math.abs(p[i]/m-q[i]/n);return s/40+.5*Math.abs(Math.log(m/n))};
+const REL={
+  surface:(x,y)=>(y.ns||[]).map(i=>SL.get(i)).filter(Boolean),
+  form:x=>x.p?D.filter(z=>z!==x&&z.p).map(z=>[gap(x,z),z]).sort((a,b)=>a[0]-b[0]).slice(0,80).map(a=>a[1]):D.filter(z=>z!==x&&z.f===x.f&&!z.k&&z.r!==x.r),
+  time:x=>x.y?D.filter(z=>z!==x&&z.y&&z.r!==x.r&&z.r!=='Unplaced'&&z.y[1]-z.y[0]<400&&Math.abs(mid(z)-mid(x))<=Math.max(40,(x.y[1]-x.y[0])/2)).sort((a,b)=>Math.abs(mid(a)-mid(x))-Math.abs(mid(b)-mid(x))||a.o-b.o).slice(0,160):[],
+  place:x=>x.r==='Unplaced'||!x.y?[]:D.filter(z=>z!==x&&z.r===x.r&&z.y&&z.y[1]-z.y[0]<500&&!z.k).sort((a,b)=>mid(a)-mid(b))};
+const each=(l,n,k)=>{const o=[],c=new Map;for(let r=1;o.length<n&&r<9;r++)for(const z of l){if(o.length>=n)break;if(!o.includes(z)&&(c.get(z[k])||0)<r){o.push(z);c.set(z[k],(c.get(z[k])||0)+1)}}return o};
+function explore(x,y){
+  if(x.k)return;const fig=(z,c,me)=>el('figure',{className:me?'me':''},tile(z,()=>{if(!me)open(z)}),el('figcaption',{},c));
+  const lane=(h,sub,k,l,all,cap)=>{if(l.length<3)return;const s=el('section',{},el('header',{},el('h3',{},h),el('p',{},sub),el('button',{className:'more',onclick:()=>go({like:{label:`${h}: ${x.t.slice(0,46)}`,ids:all.map(z=>z.id)},...(k==='place'?{so:'old'}:{})})},'See all')),el('div',{className:'strip'},...l.map(z=>fig(z,cap(z),z===x))));$('ex').append(s)};
+  const a=REL.surface(x,y),f=REL.form(x),t=REL.time(x),p=REL.place(x),w=z=>z.r==='Unplaced'?'':z.r.replace('Islamic world & ','').replace('Indigenous & Ancient ',''),wy=z=>[w(z),yr(z)].filter(Boolean).join(', ');
+  lane('Similar surface','Any form','surface',each(a,10,'f'),a,wy);
+  lane('Other takes on this form',x.p?'Closest outlines, from different places':'Same kind of piece, from different places','form',each(f,10,'r'),f.slice(0,80),wy);
+  lane('Made at the same time elsewhere',yr(x),'time',each(t,10,'r'),t,wy);
+  if(p.length>2){const q=spread(p,10),i=q.findIndex(z=>mid(z)>mid(x));q.splice(i<0?q.length:i,0,x);lane('Its place in history',`${x.r}, oldest to newest`,'place',q,[...p,x],z=>z===x?'This one, '+yr(z):yr(z))}
+}
+async function open(x,k=V.indexOf(x)){
+  cur=x;at=k;const c=$('cv').getContext('2d'),me=++tok,ok=()=>me===tok;$('msg').textContent='';$('dt').textContent=x.t;
+  $('dl').replaceChildren();$('ex').replaceChildren();c.fillStyle='#e6e9f5';c.fillRect(0,0,640,640);$('cv').setAttribute('aria-label','Photo: '+x.t);
+  const P=$('prof'),p=prof(x);P.hidden=!p;if(p){const[w,top]=wide(x),g=sv('svg',{viewBox:`-150 ${100-top} 300 ${top}`},sv('path',{d:extra(x),fill:'#ffb9a655',stroke:'#ffb9a6','stroke-width':.8}),sv('path',{d:path(p),fill:'#ffffff26',stroke:'#fff','stroke-width':1.2}),sv('path',{d:'M0 -4V104',stroke:'#ffb9a6','stroke-width':.7,'stroke-dasharray':'3 2'}));
+    const t=sv('text',{x:w+8,y:54,style:'font-size:9px'});t.textContent=x.h?x.h+' mm':'';g.append(t);P.replaceChildren(g)}
+  $('pv').disabled=k<1;$('nx').disabled=k<0||k>=V.length-1;$('cp').disabled=$('sv').disabled=true;paint();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+  const im=new Image,j=x.i%16;im.src=`p/${x.b}${Math.floor(x.i/16)}.webp`;
+  im.onload=()=>{if(ok()){c.drawImage(im,j%4*640,Math.floor(j/4)*640,640,640,0,0,640,640);x.seen=1;if(x.lw)$('cp').disabled=$('sv').disabled=false}};im.onerror=()=>{if(ok())$('msg').textContent='The photo did not load. Use the source link.'};
+  let y;try{y=await details(x)}catch{if(ok())$('msg').textContent='The details did not load. Close this and try again.';return}
+  x.lw=y.lw;x.lh=y.lh;if(!ok())return;if(im.complete&&im.naturalWidth)$('cp').disabled=$('sv').disabled=false;
+  const L=$('dl'),row=(a,b)=>{if(b)L.append(el('dt',{},a),el('dd',{},b))};
+  const link=(t,u)=>/^https?:\/\//.test(u||'')?el('a',{href:u.replace(/^http:/,'https:'),target:'_blank',rel:'noopener'},t):t;
+  row('Size',x.h?`${x.h} mm high${y.w?`, ${y.w} mm wide`:''}${x.ok?'':' (museum figure, not confirmed against the photo)'}`:y.w?`${y.w} mm wide, height not recorded`:'');
+  row(x.id.startsWith('wc-')?'Photo taken':'Date',x.d);row('From',x.cul||(x.r==='Unplaced'?'':x.r));row(x.k?'About':'Material',y.m);row(x.k?'Photo by':'Maker',y.by);
+  row('Source',link(y.src,y.url));row('Full size',link('Open the original',y.img));row('Licence',link(y.lic,y.licurl));
+  if(x.mod)row('Take care','The museum lists this photo as open, but the pot is recent and its maker may still hold rights. Look, don’t copy.');
+  explore(x,y);
+}
+const shot=type=>new Promise((ok,no)=>{const x=cur,a=el('canvas',{width:x.lw,height:x.lh});a.getContext('2d').drawImage($('cv'),(640-x.lw)/2|0,(640-x.lh)/2|0,x.lw,x.lh,0,0,x.lw,x.lh);a.toBlob(b=>b?ok(b):no(Error('no image')),type,.92)});
+$('cp').onclick=async()=>{const h=cur.h;try{await navigator.clipboard.write([new ClipboardItem({'image/png':shot('image/png')})]);$('msg').textContent='Copied. In Pot sketchbook, use Import photo and paste.'+(h?` The pot is ${h} mm high.`:'')}catch{$('msg').textContent=dl?'This browser blocked copying. Use Save photo instead.':'This browser blocked copying. Open the original and copy it there.'}};
+$('sv').onclick=async()=>{try{await dl.save({filename:cur.id+'.jpg',data:await shot('image/jpeg')});$('msg').textContent='Saved.'}catch{$('msg').textContent='Not saved.'}};
+const step=n=>{const k=at+n;if(at>=0&&V[k])open(V[k],k)};
+$('dp').onclick=()=>pick(cur.id);$('x').onclick=()=>$('dlg').close();$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dlg').onclose=()=>{const k=at;cur=null;at=-1;tok++;if(only)run();else live.get(k)?.querySelector('button').focus({preventScroll:true})};
+$('dlg').onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,180)};
+for(const i of['ff','fr','fs','fe'])$(i).onchange=run;$('so').onchange=()=>{seed=Date.now()%99991;run()};
+const setView=v=>{view=v;outl=v==='out';for(const b of $('vw').children)b.setAttribute('aria-pressed',b.dataset.v===v)};
+for(const b of $('vw').children)b.onclick=()=>{setView(b.dataset.v);run()};
+$('bp').onclick=()=>{only=!only;$('bp').setAttribute('aria-pressed',only);if(view==='sets')setView('photo');run()};
+const marks=()=>{for(const b of $('surf').children)b.setAttribute('aria-pressed',surf.has(b.dataset.t));for(const b of $('cols').children)b.setAttribute('aria-pressed',b.title===col);$('bp').setAttribute('aria-pressed',only)};
+// a collection is a saved set of filters, so it grows as photos are added
+const state=()=>{const o={q:$('q').value.trim(),f:$('ff').value,r:$('fr').value,u:$('fs').value,e:$('fe').value,so:$('so').value,col,surf:[...surf],like};for(const k in o)if(!o[k]||o[k].length===0)delete o[k];return o};
+function apply(o){$('q').value=o.q||'';$('ff').value=o.f||'';$('fr').value=o.r||'';$('fs').value=o.u||'';$('fe').value=o.e||'';$('so').value=o.so||'';col=o.col||'';surf.clear();for(const t of o.surf||[])surf.add(t);like=o.like||null;only=false;marks()}
+const go=(o,v='photo')=>{apply(o);setView(v);if($('dlg').open)$('dlg').close();run();scrollTo(0,0)};
+$('clr').onclick=()=>{apply({});run()};$('lx').onclick=()=>{like=null;run()};
+$('keep').onclick=()=>{$('kf').hidden=false;$('kn').value=like?like.label:'';$('kn').focus()};$('kx').onclick=()=>{$('kf').hidden=true};
+$('kf').onsubmit=async e=>{e.preventDefault();const n=$('kn').value.trim();if(!n)return;const id='s'+Date.now().toString(36),v={name:n,at:Date.now(),f:JSON.stringify(state()),view:view==='time'?'time':'photo'};sets.set(id,v);$('kf').hidden=true;setView('sets');run();try{if(db)await db.doc('sets/'+id).set(v);else keepLocal()}catch{sets.delete(id);run()}};
+const keepLocal=()=>{try{localStorage.setItem('pl-sets',JSON.stringify([...sets]))}catch{}};
+$('cols').append(...Object.entries(COL).map(([n,h])=>{const b=el('button',{'aria-label':n,title:n,onclick:()=>{col=col===n?'':n;for(const z of $('cols').children)z.setAttribute('aria-pressed',z===b&&!!col);run()}});b.setAttribute('aria-pressed',false);const i=el('i');i.style.background=h;b.append(i);return b}));
+const fill=(i,lab,vals)=>{const m=new Map;for(const v of vals)m.set(v,(m.get(v)||0)+1);$(i).append(el('option',{value:''},lab),...[...m].sort((a,b)=>(a[0]==='Unplaced')-(b[0]==='Unplaced')||b[1]-a[1]).map(([v,n])=>el('option',{value:v},`${cap(v)} (${n})`)))};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
+(async()=>{
+  try{const B=await get('batches.json'),all=await Promise.all(B.map(b=>get(`index-${b.b}.json`)));
+    all.forEach((a,bi)=>a.forEach((x,i)=>{if(x.hide)return;x.b=B[bi].b;x.i=i;x.n_=D.length;x.r||='Unplaced';x.sr||='Other';ID.set(x.id,x);SL.set(x.b+i,x);D.push(x)}))}
+  catch{$('none').hidden=false;$('none').textContent='The photo list did not load. Reload the page.';return}
+  for(const x of D){x.find=[x.t,x.f,x.r,x.cul,x.d,x.q,...(x.tag||[])].join(' ').toLowerCase();x.q=0}
+  // mixed order: deal from eight shuffled sheets at a time, so variety stays cheap to load
+  const sh=new Map;for(const x of D){const s=x.b+Math.floor(x.i/40);sh.has(s)?sh.get(s).push(x):sh.set(s,[x])}
+  const S=[...sh.values()].map((l,i)=>[rnd(i+7),l]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);let o=0;
+  for(let g=0;g<S.length;g+=8){const u=S.slice(g,g+8);for(let j=0;j<40;j++)for(const l of u){const x=l[j*7%40];if(x)x.o=o++}}
+  D.sort((a,b)=>a.o-b.o);
+  fill('ff','Every form',D.map(x=>x.f));fill('fr','Every place',D.map(x=>x.r));fill('fs','Every museum',D.map(x=>x.sr));
+  const tc=new Map;for(const x of D)for(const y of x.tag||[])tc.set(y,(tc.get(y)||0)+1);
+  $('surf').append(...[...tc].sort((a,b)=>b[1]-a[1]).map(([n,c])=>{const b=el('button',{onclick:()=>{surf.has(n)?surf.delete(n):surf.add(n);b.setAttribute('aria-pressed',surf.has(n));run()}},n,el('small',{},num(c)));b.dataset.t=n;b.setAttribute('aria-pressed',false);return b}));
+  $('fe').append(el('option',{value:''},'Every period'),...ERA.map((e,i)=>el('option',{value:i},e[2])));
+  $('sub').textContent=`${num(D.length)} openly licensed photos of painted, carved and glazed surfaces, from ${new Set(D.map(x=>x.sr)).size} collections. Tap surfaces to combine them.`;
+  try{for(const i of JSON.parse(localStorage.getItem('pl-picks')||'[]'))picks.add(i)}catch{}
+  try{for(const[k,v]of JSON.parse(localStorage.getItem('pl-sets')||'[]'))sets.set(k,v)}catch{}
+  run();paint();
+  window.claude?.use('downloads').then(d=>{dl=d;$('sv').hidden=!d});
+  const d=await window.claude?.use('db');if(!d)return;
+  d.collection('picks').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;db=d;picks.clear();for(const k of s.docs)picks.add(k.id);paint();if(only&&!$('dlg').open)run()},()=>{});
+  d.collection('sets').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;sets.clear();for(const k of s.docs)sets.set(k.id,k.data());if(view==='sets'&&!$('dlg').open)run()},()=>{});
+})();
+}</script>
+</body>
+</html>
