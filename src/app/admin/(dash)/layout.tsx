@@ -14,6 +14,8 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
         <Link href="/admin" className={styles.navLink}>Pieces</Link>
         <Link href="/admin/new-piece" className={styles.navLink}>Add a piece</Link>
         <Link href="/admin/shoot" className={styles.navLink}>Photoshoot day</Link>
+        {/* A plain link: the sketchbook is its own document, not a page in this app. */}
+        <a href="/admin/sketchbook" className={styles.navLink}>Sketchbook</a>
         <Link href="/admin/orders" className={styles.navLink}>Orders</Link>
         <Link href="/admin/sales" className={styles.navLink}>Sales log</Link>
         <Link href="/admin/newsletter" className={styles.navLink}>Newsletter</Link>
