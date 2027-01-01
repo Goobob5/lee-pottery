@@ -33,6 +33,8 @@ h1{font:400 25px/1 "IM Fell English",Georgia,serif;margin:0 8px 0 0;white-space:
 .gap{flex:1}
 .seg{display:flex;background:#e6e9f5;border-radius:9px;padding:2px;flex:none}
 .seg button{min-height:36px}.seg [aria-pressed=true]{background:var(--cobalt);color:#fff}
+#saved{font-size:14px;font-weight:600;color:var(--soft);padding:0 8px;display:flex;align-items:center;gap:7px;white-space:nowrap}#saved::before{content:"";width:9px;height:9px;border-radius:50%;background:#2f8f5b}#saved[data-s=busy]::before{background:#b9bfd6}#saved[data-s=here]{background:#ffe3da;color:#7a2410}#saved[data-s=here]::before{background:#d2492a}
+#throwBtn{background:var(--cobalt);color:#fff}
 #files{position:relative}#fileMenu{position:absolute;right:0;top:46px;z-index:9;background:#fff;border-radius:12px;box-shadow:0 8px 30px #1118;padding:6px;width:270px}
 #fileMenu button{display:block;width:100%;text-align:left;min-height:44px}#fileMenu button:hover{background:#e6e9f5}
 #impWrap{position:relative}#impMenu{position:absolute;right:0;top:46px;z-index:9;width:280px;background:#fff;border-radius:12px;box-shadow:0 8px 30px #1118;padding:12px}#impMenu p{font-size:14px;color:var(--soft);margin:8px 0 12px}#impMenu button{width:100%;min-height:44px}
@@ -42,8 +44,10 @@ h1{font:400 25px/1 "IM Fell English",Georgia,serif;margin:0 8px 0 0;white-space:
 <header>
   <h1>Pot sketchbook</h1>
   <select id="ideaSel" aria-label="Idea"></select>
+  <button id="saved" hidden></button>
   <span class="gap"></span>
   <div class="seg"><button id="vSketch" aria-pressed="true">Sketch</button><button id="vIdeas" aria-pressed="false">Branches</button><button id="vTable" aria-pressed="false">Table</button></div>
+  <button id="throwBtn">Throw</button>
   <div id="impWrap"><button id="impBtn" aria-expanded="false">Import photo</button><div id="impMenu" hidden><div id="pasteBox" contenteditable="true" inputmode="none" role="textbox" aria-label="Paste a screenshot here" data-h="Paste a screenshot here"></div><p>Press Ctrl or Cmd + V. On an iPad, press and hold the box, then tap Paste.</p><button id="impPick" class="go">Choose a photo</button></div></div><input type="file" id="impFile" accept="image/*" multiple hidden><claude-share></claude-share><div id="files"><button id="fileBtn" aria-expanded="false">Export</button>
     <div id="fileMenu" hidden>
       <button data-x="bpp">Blueprint sheet (PNG)</button>
@@ -107,14 +111,16 @@ h1{font:400 25px/1 "IM Fell English",Georgia,serif;margin:0 8px 0 0;white-space:
 .sw button{padding:0 0 4px;font-size:13px;font-weight:500;line-height:1.15;border:2px solid transparent;background:#f0f1f8;overflow:hidden}.sw i{display:block;height:34px;margin-bottom:4px}
 .sw [aria-pressed=true]{border-color:var(--cobalt)}
 .fing{font-size:14px;color:var(--soft);margin-top:12px}.fing b{display:block;font-size:26px;line-height:1.15;color:var(--cobalt)}
-#big{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;color:var(--soft)}#big b{display:block;font-size:26px;line-height:1.15;color:var(--cobalt)}#hold{display:flex;gap:8px;align-items:center}#hold input{width:84px}#hold button{background:#e6e9f5;padding:0 10px}
+#lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}#lk a{color:var(--ink);text-decoration:none;font-size:13px;line-height:1.25}#lk i{display:block;aspect-ratio:1;background:#e6e9f5 no-repeat;margin-bottom:3px}#lk span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#lkS{width:100%}
+#big{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;color:var(--soft)}#big b{display:block;font-size:26px;line-height:1.15;color:var(--cobalt)}#tile{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:14px}#tile input{width:64px}#tile button{background:#e6e9f5}#tlList button{font-size:14px;font-weight:500}
+#hold{display:flex;gap:8px;align-items:center}#hold input{width:84px}#hold button{background:#e6e9f5;padding:0 10px}
 #sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}#sheet button{padding:0;overflow:hidden;background:var(--bisque)}#sheet img{display:block;width:100%}
 .note{font-size:14px;color:var(--soft);margin:6px 0}
 .go{background:var(--cobalt)!important;color:#fff}
 </style>
   <section id="side">
     <div id="view" aria-label="3D view, drag to turn"><div id="noGl" hidden>3D needs WebGL, which this browser has turned off. Drawing still works.</div><span id="facts"></span></div>
-    <div id="tabs"><button data-tab="shape">Form</button><button data-tab="size">Size</button><button data-tab="vol">Volume</button><button data-tab="handle">Handle</button><button data-tab="glaze">Glaze</button></div>
+    <div id="tabs"><button data-tab="shape">Form</button><button data-tab="size">Size</button><button data-tab="vol">Volume</button><button data-tab="handle">Handle</button><button data-tab="glaze">Glaze</button><button data-tab="like" id="tabLike" hidden>Similar</button></div>
     <div id="panel"></div>
   </section>
 
@@ -141,9 +147,9 @@ h1{font:400 25px/1 "IM Fell English",Georgia,serif;margin:0 8px 0 0;white-space:
 .card .pic{display:block;width:100%;height:122px;padding:0;min-height:0}.card .pic svg{width:100%;height:100%}
 .chosen .pic{background:#fff;border-radius:8px}.card input{width:100%;padding:2px 4px;border:0;background:none;font-size:16px;font-weight:600;text-align:center}
 .card div{display:flex;justify-content:space-between}.card div button{min-height:34px;padding:0 5px;font-size:13px}
-@media(max-width:820px){h1{display:none}}
+@media(max-width:1000px){h1{display:none}header{flex-wrap:wrap}header button{white-space:nowrap;padding:0 9px}}
 @media(max-width:620px){
- body{overflow:auto;height:auto}header{flex-wrap:wrap}#ideaSel{flex:1 1 100%;max-width:none}
+ body{overflow:auto;height:auto}header{padding:6px 8px;gap:4px}header .gap{display:none}#ideaSel{flex:1 1 46%;max-width:none}#saved{flex:0 0 auto}header .seg{flex:1 1 auto}header .seg button{flex:1;padding:0 8px}#impWrap,#files{flex:1 1 calc(50% - 4px)}header #impBtn,header #fileBtn{width:100%;background:#e6e9f5;white-space:normal;line-height:1.15}#acts button{padding:0 8px;font-size:14px}
  #sketch{display:block}#board{height:68vh}.bar button{padding:0 9px}
  #side{display:block}#view{height:320px}#panel{overflow:visible}#ideaHead{grid-template-columns:1fr}
 }
@@ -175,6 +181,7 @@ h1{font:400 25px/1 "IM Fell English",Georgia,serif;margin:0 8px 0 0;white-space:
     <label class="row" for="impTilt"><span>Straighten</span><input type="range" id="impTilt" min="-12" max="12" step="0.5" value="0"><output id="impTiltO">0°</output></label>
     <label>Real height, foot to rim <input id="impHt" inputmode="decimal" value="150"> mm</label>
     <p>A photo can’t show size, so measure this one thing. Everything else is scaled from it. Shots from rim level, from a few steps back on a plain background, read best.</p>
+    <div id="impWhere" hidden><p id="impFrom"></p><label class="opt" style="margin-top:8px"><span>Put it in</span><select id="impPut"><option value="new" id="impNew"></option><option value="old" id="impOld"></option></select></label></div>
     <div id="impEnd"><button class="go" id="impGo">Make the pot</button><button id="impTrace">Just put the photo behind the drawing</button><button id="impNo">Cancel</button></div>
   </div>
 </section>
@@ -198,7 +205,17 @@ h1{font:400 25px/1 "IM Fell English",Georgia,serif;margin:0 8px 0 0;white-space:
 #vaultIn{background:#fff;border-radius:16px;padding:20px;width:min(460px,100%);max-height:100%;overflow-y:auto}#vaultIn h2{font:400 28px/1.1 "IM Fell English",Georgia,serif;color:var(--cobalt);margin:0 0 8px}#vaultIn h3{font-size:16px;margin:18px 0 4px}#vaultIn p{margin:6px 0 14px;font-size:15px}#vaultIn button{background:#e6e9f5;min-height:44px}#vaultIn>button{width:100%}#vShut{margin-top:16px}
 .vd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.vd span{flex:1 1 100%;font-size:14px;color:var(--soft)}.vd b{color:var(--ink);margin-right:8px}.vd button{flex:1;font-size:14px;padding:0 8px}
 </style>
-<div id="vault" role="dialog" aria-label="Backup and restore" hidden><div id="vaultIn"></div></div><input type="file" id="vPick" accept=".json,application/json" hidden>
+<div id="vault" role="dialog" aria-label="Backup and restore" hidden><div id="vaultIn"></div></div><input type="file" id="vPick" accept=".json,.gz,application/json,application/gzip" hidden>
+<style>
+#thr{position:fixed;inset:0;z-index:14;background:var(--cobalt);color:#fff;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 20px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#thr header{grid-column:1/-1;border:0;padding:0 0 8px;gap:12px;flex-wrap:nowrap}#thr h2{font:400 clamp(24px,3.4vw,38px)/1.1 "IM Fell English",Georgia,serif;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#thr header span{opacity:.85;white-space:nowrap}
+#thrX{margin-left:auto;background:#fff;color:var(--cobalt);min-height:52px;padding:0 24px;font-size:18px}
+#thrD{min-height:0;position:relative}#thrD svg{position:absolute;inset:0;width:100%;height:100%}
+#thrN{overflow-y:auto;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;font-size:clamp(18px,2vw,24px)}
+#thrN dt,#thrN dd{margin:0;padding:clamp(5px,1vh,12px) 0;border-top:1px solid #ffffff40}#thrN dt:first-of-type,#thrN dd:first-of-type{border:0}#thrN dd{white-space:nowrap;text-align:right;font-weight:700;font-size:1.45em;line-height:1.1;font-variant-numeric:tabular-nums}#thrN small{display:block;font-size:16px;font-weight:500;opacity:.85}
+@media(orientation:portrait){#thr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}#thrN{grid-template-columns:1fr auto 1fr auto;gap:0 12px;align-content:start;padding-top:8px;font-size:clamp(15px,3.9vw,26px)}#thrN dd{padding-right:0}#thrN dd:nth-of-type(odd){padding-right:8px}#thrN dt:nth-of-type(2),#thrN dd:nth-of-type(2){border:0}#thrN small{font-size:13px;line-height:1.2}#thrN dd{font-size:1.3em}#thr header span{display:none}}
+</style>
+<section id="thr" role="dialog" aria-label="Throwing" hidden><header><h2 id="thrT"></h2><span>Wet sizes, mm</span><button id="thrX">Done</button></header><div id="thrD"></div><dl id="thrN"></dl></section>
 <div id="toast" role="status" hidden></div>
 
 <script>/**
@@ -225,6 +242,7 @@ const db={collection:c=>({get:async()=>({docs:(await list(c)).map(x=>doc(x.id,x.
   doc:p=>({get:async()=>{const j=await(await call(API+'?path='+encodeURIComponent(p))).json();return doc(p.split('/')[1],j.data)},set:v=>write(p,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(v)}),delete:()=>write(p,{method:'DELETE'})})};
 const assets={upload:async(b,o={})=>(await call(API+'/photo/new',{method:'POST',headers:{'content-type':o.type||b.type||'image/jpeg'},body:b})).json()};
 const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);return{status:'saved'}}};
+window.LOOKBOOK='/pot-lookbook/';window.AUTOBACKUP=true;
 window.claude={use:async n=>({db,assets,downloads})[n]??null};
 if(navigator.serviceWorker)navigator.serviceWorker.register('/admin/sketchbook/sw.js',{scope:'/admin/sketchbook'}).catch(()=>{});
 })();
@@ -376,7 +394,8 @@ black:{n:'Black matt',b:'#26262a',e:'#59493d',p:'#19191c',g:.7,m:.1},clear:{n:'C
 const CLAYS={white:['White stoneware','#e6dccb',0],speck:['Speckled buff','#cdb08c',1],flash:['Flashed','#cf8050',.2],dark:['Dark iron','#5b3a2c',.3]};
 const baseHandle={on:0,top:.8,bot:.24,x1:32,y1:.72,x2:32,y2:.32,w:24,t:9,n:1};
 const setH=(h,k)=>{delete h.pts;h.flow=k==='Square'?.15:.5;const[t,b,x1,y1,x2,y2]=HAND[k];Object.assign(h,{on:1,top:t,bot:b,x1,y1,x2,y2,n:k==='Lug'?2:h.n})};
-const mk=(shape,idea,parent=null)=>{const d={id:uid(),idea,parent,name:shape,status:'live',at:Date.now(),nodes:N(SHAPES[shape]),cham:clone(S.cham),rim:clone(S.rim),wall:5,floor:6,shrink:12,clay:'speck',handle:clone(baseHandle),spout:0,glaze:{a:'cobalt',b:'',dip:.6,foot:0,line:1,inn:'same',custom:'#3f7f8a'}};if(shape==='Mug'||shape==='Jug')setH(d.handle,shape==='Mug'?'Ear':'Jug');if(shape==='Jug')d.spout=16;return d};
+const measured=k=>{try{return tileStats(k)?.m??12}catch(e){return 12}};
+const mk=(shape,idea,parent=null)=>{const d={id:uid(),idea,parent,name:shape,status:'live',at:Date.now(),nodes:N(SHAPES[shape]),cham:clone(S.cham),rim:clone(S.rim),wall:5,floor:6,shrink:measured('speck'),clay:'speck',handle:clone(baseHandle),spout:0,glaze:{a:'cobalt',b:'',dip:.6,foot:0,line:1,inn:'same',custom:'#3f7f8a'}};if(shape==='Mug'||shape==='Jug')setH(d.handle,shape==='Mug'?'Ear':'Jug');if(shape==='Jug')d.spout=16;return d};
 
 /* ---------- the saved format, and making any saved data safe to open ---------- */
 const FORMAT=1; // raise this, and teach clean() the old shape, whenever the saved fields change meaning
@@ -399,12 +418,17 @@ function cleanSet(j){const ideas={},designs={};let bad=0;for(const v of Object.v
 const S={ideas:{},designs:{},cur:null,idea:null,tool:'draw',snap:false,grid:true,wall:true,ghost:true,photo:true,tab:'shape',soft:.14,wild:1,ratio:'',step:10,hideParked:false,view:null,sel:-1,hs:-1,hand:'M',sc:{h:'scale',w:'scale',y:'whole',lock:1},rim:{k:'round'},cham:{on:0,h:4,a:45}};
 const PREF=['cur','idea','snap','grid','wall','ghost','photo','tab','soft','wild','ratio','step','hideParked','tool','cham','hand','rim','sc'],dirty=new Map(),synced=new Set();let db=null,serverSeen={ideas:false,designs:false},saveT=0,shrinkDefault=12;
 const local=()=>{try{const p={};PREF.forEach(k=>p[k]=S[k]);localStorage.setItem('pots1',JSON.stringify({ideas:S.ideas,designs:S.designs,p,synced:[...synced],dirty:[...dirty.keys()]}))}catch(e){}};
-function touch(col,id){const o=S[col][id];if(o){o.at=Date.now();delete o.starter;if(col==='designs'){const i=S.ideas[o.idea];if(i&&i.starter){delete i.starter;i.at=Date.now();dirty.set('ideas/'+i.id,1)}}}dirty.set(col+'/'+id,1);clearTimeout(saveT);saveT=setTimeout(flush,700)}
-let flushing=false;
-async function flush(){local();if(!db||!serverSeen.ideas||!serverSeen.designs||flushing)return;flushing=true;
+function touch(col,id){const o=S[col][id];if(o){o.at=Date.now();delete o.starter;if(col==='designs'){const i=S.ideas[o.idea];if(i&&i.starter){delete i.starter;i.at=Date.now();dirty.set('ideas/'+i.id,1)}}}dirty.set(col+'/'+id,1);clearTimeout(saveT);saveT=setTimeout(flush,700);saveState()}
+let flushing=false,saveFailed=false;const opened=Date.now();
+// Says where the work is right now. "Saved" only when the server has confirmed every change.
+function saveState(){const b=$('saved'),seen=serverSeen.ideas&&serverSeen.designs,late=Date.now()-opened>6000,s=!db?(late?'here':'busy'):saveFailed||!seen&&late?'here':!seen||dirty.size?'busy':'ok';
+  b.hidden=false;b.dataset.s=s;b.textContent={ok:'Saved',busy:seen||!db?'Saving…':'Connecting…',here:'Only on this device'}[s];if(s==='busy'&&!db)b.textContent='Connecting…'}
+$('saved').onclick=()=>{const s=$('saved').dataset.s;if(s==='here'&&db){toast('Saved on this device, not on the server yet. Trying again now.',null,6000);flush()}else toast(s==='ok'?'Everything is on the server and on this device':s==='here'?'This copy keeps sketches in this browser only. Use Export, then Backup and restore, to move them.':'Saving now',null,6000)};
+addEventListener('online',()=>flush());setTimeout(saveState,6200);
+async function flush(){local();saveState();if(!db||!serverSeen.ideas||!serverSeen.designs||flushing)return;flushing=true;
   let failed=false;
   for(const k of [...dirty.keys()]){const[col,id]=k.split('/'),o=S[col][id],at=o&&o.at;try{if(o)await db.doc(k).set(clone(o));else await db.doc(k).delete();if(!S[col][id]||S[col][id].at===at)dirty.delete(k);o?synced.add(k):synced.delete(k)}catch(e){failed=true;break}}
-  flushing=false;local();if(failed)toast('Saved on this device. Syncing will retry on your next change.');else if(dirty.size){clearTimeout(saveT);saveT=setTimeout(flush,700)}}
+  flushing=false;local();saveFailed=failed;saveState();if(failed){clearTimeout(saveT);saveT=setTimeout(flush,15000)}else if(dirty.size){clearTimeout(saveT);saveT=setTimeout(flush,700)}}
 addEventListener('pagehide',local);
 function starter(){const i={id:uid(),name:'First idea',note:'',at:Date.now(),starter:1},d=mk('Moon jar',i.id);d.starter=1;S.ideas[i.id]=i;S.designs[d.id]=d;S.idea=i.id;S.cur=d.id}
 try{const l=JSON.parse(localStorage.getItem('pots1')||'null');if(l){Object.assign(S,l.p);const q=cleanSet(l);S.ideas=q.ideas;S.designs=q.designs;l.synced.forEach(k=>synced.add(k));l.dirty.forEach(k=>dirty.set(k,1))}}catch(e){try{const raw=localStorage.getItem('pots1');if(raw)localStorage.setItem('pots1-unreadable',raw)}catch(x){}}
@@ -425,7 +449,7 @@ function apply(col,s){
   if(gone.length>4&&gone.length>have.length*.6&&!apply.sure){toast(`The server is missing ${gone.length} of your ${col}. Kept this device’s copy.`,null,9000);gone.forEach(id=>{synced.delete(col+'/'+id);dirty.set(col+'/'+id,1)})}
   s.docs.forEach(x=>{const k=col+'/'+x.id;seen.add(x.id);synced.add(k);const v=(col==='designs'?cleanDesign:cleanIdea)(x.data());if(!v)return;const l=S[col][x.id];if(!dirty.has(k)&&(!l||v.at>l.at)){S[col][x.id]=clone(v);ch=true}});
   for(const id of Object.keys(S[col])){const k=col+'/'+id;if(seen.has(id)||dirty.has(k))continue;if(S[col][id].starter){if(s.docs.length){delete S[col][id];ch=true}}else if(synced.has(k)){delete S[col][id];synced.delete(k);ch=true}else dirty.set(k,1)}
-  serverSeen[col]=true;
+  serverSeen[col]=true;saveState();
   if(serverSeen.ideas&&serverSeen.designs){if(ch){ensure();all()}flush();startVault()}
 }
 
@@ -439,7 +463,7 @@ let toastT;function toast(t,fn,ms){const e=$('toast');e.textContent=t+' ';if(fn)
 /* ---------- drawing board ---------- */
 const pad=$('pad');let W=600,Hh=600,V={k:2,cx:300,by:500},drag=null,ruler=null,stroke=null,penSeen=false;
 const roomUp=()=>Math.max(170,Math.min(Hh*.45,($('tb').offsetHeight||44)+(S.tool==='scale'?142:128)));
-function fitView(){const c=curve(D().nodes),h=H(c),w=2*R(c)+(D().handle.on?90:20);S.view=Math.max(h*1.25,60);const kk=Math.min((Hh-200)/h,(W-130)/w);S.view=clamp((Hh-roomUp())/kk,60,900);frame()}
+function fitView(){const c=curve(D().nodes),h=H(c),w=2*R(c)+(D().handle.on?90:20);S.view=Math.max(h*1.25,60);const kk=Math.min((Hh-200)/h,(W-Math.min(130,W*.18))/w);S.view=clamp((Hh-roomUp())/kk,60,900);frame()}
 function frame(){W=pad.clientWidth||600;Hh=pad.clientHeight||600;V={k:Math.max(.1,(Hh-roomUp())/S.view),cx:W/2,by:Hh-82}}
 const X=x=>V.cx+x*V.k,Y=y=>V.by-y*V.k,path=(p,s=1)=>p.map((q,i)=>(i?'L':'M')+X(q.x*s).toFixed(1)+' '+Y(q.y).toFixed(1)).join('');
 const RAT={Halves:[.5],Thirds:[1/3,2/3],Golden:[.382,.618],Fifths:[.2,.4,.6,.8]};
@@ -673,6 +697,22 @@ const scaling=(sx,sy)=>{if(!scBase){push();scBase=clone(D());slid=true}S.designs
 const scaled=()=>{scBase=null;slid=false;touch('designs',S.cur);fitView();all()};
 const scaleBy=(sx,sy)=>{push();S.designs[S.cur]=rescale(D(),sx,sy);scaled()};
 const nudge=(d,st,which,v)=>{const y0=which==='rim'?st.h:0,dx=(v-(which==='rim'?st.rim:st.foot))/2;d.nodes.forEach(n=>n.x=Math.max(2,n.x+dx*Math.exp(-(((n.y-y0)/(st.h*.17))**2))))};
+/* ---------- shrinkage: worked out from fired test tiles, one list for each clay ---------- */
+let TILES={};const cleanTiles=v=>{const o={};for(const k of Object.keys(CLAYS)){const a=(Array.isArray(v?.[k])?v[k]:[]).filter(t=>t&&+t.w>=20&&+t.w<=500&&+t.f>0&&+t.f<+t.w).map(t=>({w:+t.w,f:+t.f,at:+t.at||0}));if(a.length)o[k]=a}return o};
+try{TILES=cleanTiles(JSON.parse(localStorage.getItem('pots1s')||'{}'))}catch(e){}
+const shrinkOf=t=>(1-t.f/t.w)*100,tileStats=k=>{const a=(TILES[k]||[]).map(shrinkOf);if(!a.length)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return{n:a.length,m:r1(m),spread:r1(Math.max(...a)-Math.min(...a))}};
+async function keepTiles(){try{localStorage.setItem('pots1s',JSON.stringify(TILES))}catch(e){}try{if(db)await db.doc('meta/tiles').set({at:Date.now(),tiles:TILES})}catch(e){toast('Tiles are saved on this device only for now')}}
+function tilesUi(d){const c=CLAYS[d.clay][0],q=tileStats(d.clay),same=Object.values(S.designs).filter(x=>x.clay===d.clay),off=q?same.filter(x=>Math.abs(x.shrink-q.m)>.04):[];
+  return`<p class="note">${q?`<b>${esc(c)} shrinks ${q.m}%</b>, from ${q.n} fired ${q.n===1?'tile':'tiles'}${q.n>1?`, which differ by ${q.spread}%`:'. Two or three more would make it safer'}.`:`<b>${d.shrink}% is a guess</b> until you measure ${esc(c.toLowerCase())}. Mark a line on a wet tile, dry and glaze fire it, then enter both lengths.`}</p>
+    <div id="tile"><input id="tlW" inputmode="decimal" aria-label="Wet length in mm" value="100"><span>mm wet,</span><input id="tlF" inputmode="decimal" aria-label="Fired length in mm" placeholder="88"><span>fired</span><button id="tlAdd">Add tile</button></div>
+    ${(TILES[d.clay]||[]).length?`<div class="chips" id="tlList">${TILES[d.clay].map((t,i)=>`<button data-k="${i}" aria-label="Remove tile, ${t.w} to ${t.f} mm">${r1(t.w)} to ${r1(t.f)}: ${r1(shrinkOf(t))}% ×</button>`).join('')}</div>`:''}
+    ${off.length?`<div class="chips" style="margin-top:8px">${off.includes(d)?'<button id="tlOne" class="go">Use on this pot</button>':''}<button id="tlAll">Use on all ${off.length} ${esc(c.toLowerCase())} pots</button></div>`:''}`}
+function tilesOn(d){const k=d.clay;
+  $('tlAdd').onclick=()=>{const w=parseFloat($('tlW').value),f=parseFloat($('tlF').value),s=(1-f/w)*100;if(!(w>=20&&w<=500&&f>0))return toast('Enter both lengths in mm');if(!(s>=2&&s<=25))return toast(`That is ${r1(s)}% shrinkage, which looks wrong. Check both lengths.`);(TILES[k]??=[]).push({w,f,at:Date.now()});keepTiles();panel()};
+  $('tlF').onkeydown=e=>{if(e.key==='Enter')$('tlAdd').click()};
+  on('#tlList',i=>{const t=TILES[k].splice(+i,1)[0];if(!TILES[k].length)delete TILES[k];keepTiles();panel();toast('Tile removed',()=>{(TILES[k]??=[]).splice(+i,0,t);keepTiles();panel()})});
+  const use=l=>{const m=tileStats(k).m,was=l.map(x=>[x.id,x.shrink]);l.forEach(x=>{x.shrink=m;touch('designs',x.id)});all();toast(`${l.length===1?'This pot':l.length+' pots'} now ${l.length===1?'uses':'use'} ${m}%`,()=>{was.forEach(([i,v])=>{if(S.designs[i]){S.designs[i].shrink=v;touch('designs',i)}});all()})};
+  if($('tlOne'))$('tlOne').onclick=()=>use([d]);if($('tlAll'))$('tlAll').onclick=()=>use(Object.values(S.designs).filter(x=>x.clay===k&&Math.abs(x.shrink-tileStats(k).m)>.04))}
 let sheet=null;const lipSvg={};
 const lipIcon=k=>lipSvg[k]??=(()=>{const q=mk('Cylinder','x');Object.assign(q,{rim:{k,v:LIPS[k].v},cham:{on:0},wall:6});const c=prof(q),F=solid(q,c,inner(q,c)),p=[...F.t,...F.r,...F.i].filter(p=>p.y>140&&p.x>25);return`<svg viewBox="26 -183 34 36" aria-hidden="true"><path d="${p.map((p,i)=>(i?'L':'M')+r1(p.x)+' '+r1(-p.y)).join('')}Z" fill="#1c338f"/></svg>`})();
 function panel(){
@@ -692,12 +732,12 @@ function panel(){
     p.innerHTML=`<h2>Scale from here</h2>${rng('scA','In proportion',40,250,1,100,'%')}${rng('scH','Height only',40,250,1,100,'%')}${rng('scW','Width only',40,250,1,100,'%')}<p class="note">Or tap Scale above the drawing and drag its grips.</p>
     <h2>When the pot changes size</h2><div class="opt"><span>Handle</span><div class="chips" id="o_h">${chip('scale','Scales too',S.sc.h==='scale')}${chip('hand','Stays hand-sized',S.sc.h==='hand')}</div><span>Walls</span><div class="chips" id="o_w">${chip('scale','Scale too',S.sc.w==='scale')}${chip('keep','Stay as they are',S.sc.w==='keep')}</div><span>Height only</span><div class="chips" id="o_y">${chip('whole','Whole form',S.sc.y==='whole')}${chip('body','Body, not neck or foot',S.sc.y==='body')}</div></div>
     <h2>Exact sizes</h2><div class="chips" id="o_lock" style="margin-bottom:8px">${chip(1,'Keep proportions',S.sc.lock)}${chip(0,'Height and width apart',!S.sc.lock)}</div><div id="dims"><span></span><b>Fired, mm</b><b>Throwing, mm</b>${f('h','Height',st.h)}${f('w','Widest',st.w)}${f('rim','Rim',st.rim)}${f('foot','Foot',st.foot)}</div>
-    <h2>Shrinkage, wet to fired</h2>${rng('shr','Shrinks',4,20,.5,d.shrink,'%')}<p class="note">12% is a placeholder. Mark 100 mm on a wet test tile, fire it, and enter what it measures: <input id="bar" inputmode="decimal" aria-label="Fired length of a 100 mm test mark" placeholder="${r1(100-d.shrink)}" style="width:80px"> mm</p>
-`;
+    <h2>Shrinkage, wet to fired</h2>${rng('shr','Shrinks',4,20,.5,d.shrink,'%')}${tilesUi(d)}`;
     for(const k of['h','w','rim','foot'])for(const q of['f','w']){const e=$(q+'_'+k);e.onchange=()=>{let v=parseFloat(e.value);if(!(v>=4&&v<=1500)){panel();return toast('Enter a size from 4 to 1500 mm')}if(q==='w')v/=st.k;if(k==='h'||k==='w'){const g=v/(k==='h'?st.h:st.w);S.sc.lock?scaleBy(g,g):k==='h'?scaleBy(1,g):scaleBy(g,1);return}edit(x=>nudge(x,st,k,v));fitView();draw()}}
     for(const[id,f]of[['scA',v=>[v,v]],['scH',v=>[1,v]],['scW',v=>[v,1]]]){const e=$(id);e.oninput=()=>{scaling(...f(e.value/100));e.nextElementSibling.textContent=e.value+'%';live()};e.onchange=()=>{if(scBase)scaled()}}
     for(const q of['h','w','y','lock'])on('#o_'+q,k=>{S.sc[q]=q==='lock'?+k:k;local();panel()});
-    slide('shr',(x,v)=>x.shrink=v,'%');$('shr').addEventListener('change',panel);$('bar').onchange=e=>{const v=parseFloat(e.target.value);if(v>=80&&v<=96)edit(x=>x.shrink=r1(100-v));else toast('Expected something from 80 to 96 mm')};
+    slide('shr',(x,v)=>x.shrink=v,'%');$('shr').addEventListener('change',panel);tilesOn(d);
+  }else if(S.tab==='like'){similar(d,st,p);
   }else if(S.tab==='vol'){const wf=d.wallFoot??d.wall,wr=d.wallRim??d.wall;
     p.innerHTML=`<div id="big"><div><b>${Math.round(st.ml)} ml</b>to the fill line</div><div><b>${Math.round(st.brim)} ml</b>to the brim</div></div>${rng('fil','Fill line',0,Math.max(20,Math.round(st.depth*.6)),1,st.below,' mm')}<p class="note">Measured down from the rim. You can also drag the blue line on the drawing in Measure.</p>
     <h2>Resize it to hold a set amount</h2><div id="hold"><input id="tgt" inputmode="decimal" aria-label="Target volume in ml" value="${Math.round(st.ml)}"><span>ml</span><button id="tgA">Scale all</button><button id="tgH">Height only</button></div>
@@ -879,6 +919,30 @@ function paintPhoto(d,c){
 }
 function drawPhoto(d,st,g){const ph=d.photo;if(!ph)return;loadPhoto(d);const e=PH[ph.key];if(!S.photo||!e||!e.url)return;const k=ph.mm*V.k/((ph.foot-ph.rim)*e.h);g.push(`<image href="${e.url}" x="${V.cx-ph.ax*e.w*k}" y="${V.by-ph.foot*e.h*k}" width="${e.w*k}" height="${e.h*k}" opacity=".5"/>`)}
 
+/* ---------- the lookbook: museum pots shaped like this sketch, and starting a sketch from one ---------- */
+// LOOKBOOK is the folder its photos live in. Only the copy on leepottery.com.au has one, so elsewhere this stays hidden.
+const LOOK=window.LOOKBOOK||'';let LB=null,lbWait=null;$('tabLike').hidden=!LOOK;
+const lookbook=()=>lbWait??=(async()=>{const get=async u=>{const r=await fetch(LOOK+u);if(!r.ok)throw Error(u);return r.json()};const B=await get('batches.json'),a=await Promise.all(B.map(b=>get(`index-${b.b}.json`))),o=new Map;a.forEach((l,n)=>l.forEach((x,i)=>{if(x.hide)return;x.b=B[n].b;x.i=i;if(typeof x.p==='string'){const m=+x.p.slice(40);x.p=[...x.p.slice(0,40)].map(c=>(c.charCodeAt(0)-48)/70*m)}o.set(x.id,x)}));return LB=o})().catch(e=>{lbWait=null;throw e});
+// 40 half-widths, foot to rim, as a share of the height: how the lookbook stores every outline
+const outline=d=>{const c=prof(d),h=H(c);return[...Array(40)].map((_,i)=>(radAt(c,clamp(i/39,.004,.996)*h)||0)/h)};
+// shape first, then how wide it is for its height
+function unlike(p,q){const m=Math.max(...p),n=Math.max(...q);let s=0;for(let i=0;i<40;i++)s+=Math.abs(p[i]/m-q[i]/n);return s/40+.5*Math.abs(Math.log(m/n))}
+const nearest=(d,n,ok=()=>1)=>{const p=outline(d),out=[];for(const x of LB.values())if(x.p&&!x.top&&!x.k&&ok(x))out.push([unlike(p,x.p)+(d.handle.on&&!x.hp?.03:0),x]);return out.sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])};
+let likeTag='';
+function similar(d,st,p){
+  if(!LB){p.innerHTML='<p class="note" role="status">Looking through the lookbook…</p>';lookbook().then(()=>S.tab==='like'&&panel(),()=>{if(S.tab==='like')p.innerHTML='<p class="note">The lookbook did not load. Check the connection, then open this tab again.</p>'});return}
+  const cnt={};for(const x of LB.values())if(x.p)for(const t of x.tag||[])cnt[t]=(cnt[t]||0)+1;const tags=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),l=nearest(d,24,x=>!likeTag||(x.tag||[]).includes(likeTag));
+  p.innerHTML=`${d.ref?`<p class="note">Started from <a href="/admin/lookbook#pot=${esc(d.ref.id)}" target="_blank">${esc(d.ref.t)}</a>.</p>`:''}<label class="opt"><span>Surface</span><select id="lkS"><option value="">Any surface</option>${tags.map(t=>`<option ${t===likeTag?'selected':''}>${esc(t)}</option>`).join('')}</select></label><div id="lk">${l.map(x=>{const k=x.i%40;return`<a href="/admin/lookbook#pot=${esc(x.id)}" target="_blank"><i style="background-image:url(${LOOK}t/${x.b}${Math.floor(x.i/40)}.webp);background-size:500% 800%;background-position:${k%5/4*100}% ${Math.floor(k/5)/7*100}%"></i><span>${esc(x.t)}</span></a>`}).join('')}</div>`;
+  $('lkS').onchange=e=>{likeTag=e.target.value;panel()}}
+// arriving from the lookbook: #from=<pot> starts a sketch from it, #sketch=<id> opens one of yours
+async function arrive(){
+  const m=location.hash.match(/^#(from|sketch)=([\w-]+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+  for(let i=0;i<30&&db&&!(serverSeen.ideas&&serverSeen.designs);i++)await new Promise(r=>setTimeout(r,200));
+  if(m[1]==='sketch'){const d=S.designs[m[2]];if(!d)return toast('That sketch is not here any more');S.idea=d.idea;return open(d.id)}
+  try{await lookbook();const x=LB.get(m[2]);if(!x)throw 0;const y=(await(await fetch(`${LOOK}d/${x.b}${Math.floor(x.i/200)}.json`)).json()).find(q=>q.id===x.id),im=new Image(),j=x.i%16;im.src=`${LOOK}p/${x.b}${Math.floor(x.i/16)}.webp`;await im.decode();
+    const w=y.lw||640,h=y.lh||640,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,j%4*640+(640-w)/2,Math.floor(j/4)*640+(640-h)/2,w,h,0,0,w,h);
+    queue=[];$('impHt').value=x.h||150;loadPic(c.toDataURL('image/jpeg',.95),x.t,false,x)}catch(e){toast('That pot could not be opened. Go back to the lookbook and try again.',null,7000)}}
+
 /* dialog */
 let I=null,queue=[];const icv=$('impCv');
 let pasted=false;
@@ -886,13 +950,21 @@ async function openImport(files,clip=false){pasted=clip;queue=[...files].filter(
 function next(){const f=queue.shift();if(!f){$('imp').hidden=true;I=null;return}
   loadPic(URL.createObjectURL(f),f.name||'that picture',pasted)}
 const shrink=(c,m)=>{const k=Math.min(1,m/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(c.width*k));o.height=Math.max(1,Math.round(c.height*k));const x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return o};
-function loadPic(u,name,clip){const im=new Image();im.onerror=()=>{toast('This browser can’t open '+name+'. Save it as a JPEG and try again.');next()};
-  im.onload=()=>{const full=shrink(im,3000);if(u.startsWith('blob:'))URL.revokeObjectURL(u);I={full,bias:0,drag:null};setPic(full,clip?'crop':'line')};im.src=u}
-function setPic(big,tool){const c=shrink(big,1200);Object.assign(I,{big,src:c,cv:c,box:[.02,.02,.98,.98],tool,tilt:0,strokes:[],o:{},M:null,P:null,d:null});I.mode=looksDrawn(c)?'draw':'photo';$('impBias').value=I.bias;$('impTilt').value=0;$('impTiltO').textContent='0°';$('imp').hidden=false;$('impWhole').hidden=big===I.full;scan()}
+function loadPic(u,name,clip,from=null){const im=new Image();im.onerror=()=>{toast('This browser can’t open '+name+'. Save it as a JPEG and try again.');next()};
+  im.onload=()=>{const full=shrink(im,3000);if(u.startsWith('blob:'))URL.revokeObjectURL(u);I={full,bias:0,drag:null,from};$('impWhere').hidden=!from;if(from){$('impNew').textContent='A new idea';$('impOld').textContent=S.ideas[S.idea].name;$('impPut').value='new';$('impFrom').textContent=from.h?`${from.t}. The museum gives ${from.h} mm high.`:`${from.t}. No height is recorded, so 150 mm is a guess.`}setPic(full,clip?'crop':'line')};im.src=u}
+function setPic(big,tool){const c=shrink(big,1200);Object.assign(I,{big,src:c,cv:c,box:[.02,.02,.98,.98],tool,tilt:0,strokes:[],o:{},M:null,P:null,d:null});I.mode=!I.from&&looksDrawn(c)?'draw':'photo';$('impBias').value=I.bias;$('impTilt').value=0;$('impTiltO').textContent='0°';$('imp').hidden=false;$('impWhole').hidden=big===I.full;scan()}
 function cropTo(a,b,c,d){const from=I.tilt?I.cv:I.big,p=.05,x0=clamp(a-(c-a)*p,0,1),y0=clamp(b-(d-b)*p,0,1),x1=clamp(c+(c-a)*p,0,1),y1=clamp(d+(d-b)*p,0,1),o=document.createElement('canvas');o.width=Math.round((x1-x0)*from.width);o.height=Math.round((y1-y0)*from.height);o.getContext('2d').drawImage(from,-Math.round(x0*from.width),-Math.round(y0*from.height));setPic(o,'line')}
 function looksDrawn(c){const t=document.createElement('canvas');t.width=t.height=64;const x=t.getContext('2d');x.drawImage(c,0,0,64,64);const p=x.getImageData(0,0,64,64).data,l=[];let sat=0;for(let i=0;i<4096;i++){const a=p[i*4],b=p[i*4+1],q=p[i*4+2];l.push((a+b+q)/3);sat+=Math.max(a,b,q)-Math.min(a,b,q)}l.sort((a,b)=>a-b);return l[2048]>150&&sat/4096<38&&l[2048]-l[450]<22&&l[3900]-l[2048]<30}
 function straighten(){if(!I.tilt){I.cv=I.src;return}const c=document.createElement('canvas');c.width=I.src.width;c.height=I.src.height;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(I.tilt*Math.PI/180);const z=1+Math.abs(Math.sin(I.tilt*Math.PI/180))*.0;x.scale(z,z);x.drawImage(I.src,-c.width/2,-c.height/2);x.globalCompositeOperation='destination-over';x.setTransform(1,0,0,1,0,0);x.filter='blur(20px)';x.drawImage(I.src,-20,-20,c.width+40,c.height+40);I.cv=c}
-function scan(){$('impMsg').textContent='Looking for the pot…';paintImp();setTimeout(()=>{if(!I)return;I.M=segment(I.cv,I);reread()},20)}
+// The lookbook already knows this pot's outline and where it sits in the photo. Use that until the picture is cropped or tilted; brushing adds to it.
+function known(){const x=I.from;if(!x?.al||!x.p||I.big!==I.full||I.tilt||I.bias||I.mode!=='photo')return null;
+  const k=300/Math.max(I.cv.width,I.cv.height),w=Math.round(I.cv.width*k),h=Math.round(I.cv.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true}),[ax,rm,ft]=x.al,A=ax*w,F=ft*h,L=F-rm*h,to=(u,v)=>[A+u*L,F-v*L];g.fillStyle='#fff';
+  const poly=q=>{g.beginPath();q.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath();g.fill()};
+  for(const q of x.hp||[]){let sx=0,l=[];for(let i=0;i<q.length;i+=2){sx+=q[i];l.push(to(q[i]/1000,q[i+1]/1000))}if(x.hs&&Math.sign(sx)===x.hs)poly(l)}
+  poly([...x.p.map((v,i)=>to(v,i/39)),...x.p.map((v,i)=>to(-v,i/39)).reverse()]);
+  const d=g.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>127?1:0;for(const q of I.strokes){const X=q.x*w,Y=q.y*h,R=q.r*w;for(let y=Math.max(0,Math.floor(Y-R));y<=Math.min(h-1,Y+R);y++)for(let u=Math.max(0,Math.floor(X-R));u<=Math.min(w-1,X+R);u++)if((u-X)**2+(y-Y)**2<=R*R)m[y*w+u]=q.v>0?1:0}
+  I.o={ax:(A-.5)/w,rim:rm,foot:ft,...I.o};return{m,w,h,n:m.reduce((a,b)=>a+b,0),hard:new Int8Array(w*h)}}
+function scan(){$('impMsg').textContent='Looking for the pot…';paintImp();setTimeout(()=>{if(!I)return;I.M=known()||segment(I.cv,I);reread()},20)}
 function reread(){I.P=I.M?readPot(I.M,I.o):null;const mm=parseFloat($('impHt').value)||150;I.d=I.P?potFrom(I.P,mm):null;const d=I.d;
   $('impMsg').textContent=I.tool==='crop'?'Drag a box round just the pot, handle included.'+(d?' If the pink outline is already right, skip this.':''):d?`Found a pot about ${Math.round(2*R(curve(d.nodes)))} mm wide${d.handle.on?d.handle.n>1?', with two handles':', with a handle':''}. Check the pink outline follows it.`:I.mode==='draw'?'No closed outline found. Close any gaps with Brush in, or trace it by hand.':'Couldn’t separate the pot. Brush over the pot, or tighten the box round it.';
   $('impGo').disabled=!d;document.querySelectorAll('#impMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===I.mode));document.querySelectorAll('#impTool button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===I.tool));paintImp()}
@@ -920,7 +992,8 @@ function glazeFrom(ph,e){if(!e.strip)return null;const md=(a,b)=>{const q=[[],[]
 function takeIn(d,P,wrap){
   const mm=parseFloat($('impHt').value)||150,f=[];for(let i=0;i<48;i++)f.push(r1(at([...P.rad].reverse(),i/47)/(P.foot-P.rim)*1e4)/1e4);
   d.photo={key:uid(),id:'',ax:(P.ax+.5)/P.w,rim:P.rim/P.h,foot:P.foot/P.h,mm,r:f};const e=prepPhoto(d.photo,I.cv);if(wrap){const q=glazeFrom(d.photo,e);if(q){d.glaze.match=q;d.glaze.a='photo'}}
-  d.name=wrap?'From photo':'Traced from photo';const n=inIdea().filter(x=>x.name.startsWith(d.name)).length;if(n)d.name+=' '+(n+1);S.designs[d.id]=d;S.cur=d.id;S.sel=S.hs=-1;S.photo=true;touch('designs',d.id);
+  if(I.from){const t=I.from.t.replace(/^[^|]*\|/,'').slice(0,60);d.ref={id:I.from.id,t};if($('impPut').value==='new'){const i={id:uid(),name:t,note:`From the lookbook: ${t}${I.from.cul||I.from.r?', '+(I.from.cul||I.from.r):''}${I.from.d?', '+I.from.d:''}.`,at:Date.now()};S.ideas[i.id]=i;S.idea=d.idea=i.id;touch('ideas',i.id)}}
+  d.name=d.ref?d.ref.t.split(/[,(:]/)[0].slice(0,32):wrap?'From photo':'Traced from photo';const n=inIdea().filter(x=>x.name.startsWith(d.name)).length;if(n)d.name+=' '+(n+1);S.designs[d.id]=d;S.cur=d.id;S.sel=S.hs=-1;S.photo=true;touch('designs',d.id);
   const cv=I.cv,id=d.id;cv.toBlob(async b=>{let why='';try{if(!store)why='x';else{const q=await store.upload(b,{type:'image/jpeg'}),x=S.designs[id];if(x&&x.photo){x.photo.id=q.id;touch('designs',id)}}}catch(err){why='x'}if(why)toast('The form is saved, but the photo only lasts until you close this page')},'image/jpeg',.85);
   next();mode(false);fitView();all();
 }
@@ -950,6 +1023,33 @@ function blueprint(d){
   return`<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Figtree,Helvetica,Arial,sans-serif" font-size="3.9" fill="#fff"><defs><pattern id="ht" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#4a61b5"/><path d="M0 0V2" stroke="#fff" stroke-width=".5"/></pattern></defs><rect width="297" height="210" fill="#1c338f"/>${g.join('')}</svg>`;
 }
 const png=svg=>new Promise(ok=>{const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=2970;c.height=2100;c.getContext('2d').drawImage(im,0,0,2970,2100);URL.revokeObjectURL(u);try{c.toBlob(ok,'image/png')}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=u});
+
+/* ---------- throwing: the blueprint and the wet sizes, big enough to read from the wheel ---------- */
+// every size here is already grown by the shrinkage, so nothing needs working out with wet hands
+function wet(d){const st=stats(d),k=st.k,c=st.c,Rr=R(st.o),belly=st.o.find(p=>p.x===Rr)||c[0],T=top(c);
+  // a neck only counts when it is clearly narrower than both the belly and the rim above it, or than the belly if it runs to the rim
+  let neck=null;for(const p of c)if(p.y>belly.y&&p.y<st.h*.985&&(!neck||p.x<neck.x))neck=p;if(neck&&!(neck.x<Rr*.94&&neck.x<T.x-1))neck=null;
+  const q=d.handle.on?hcurve(d,c):null;
+  return{st,k,h:st.h*k,rim:st.rim*k,w:st.w*k,wy:belly.y*k,foot:st.foot*k,neck:neck&&{w:2*neck.x*k,y:neck.y*k},floor:d.floor*k,wall:[d.wallFoot??d.wall,d.wall,d.wallRim??d.wall].map(v=>v*k),clay:st.g,handle:q&&{clay:st.hg,len:top(q).s*k,w:d.handle.w*k,t:d.handle.t*k,n:d.handle.n}}}
+function throwSvg(d,W2,H2){
+  const m=wet(d),st=m.st,k=m.k,hs=d.handle.on?hsides(d.handle):[],out=s=>Math.max(R(st.o),hs.includes(s)?Math.max(...hcurve(d,st.c).map(p=>p.x))+d.handle.t/2:0)*k,f=clamp(Math.min(W2,H2)/34,14,24),padX=f*4.2,padT=f*3,padB=f*2.6;
+  const z=Math.min((H2-padT-padB)/m.h,(W2-padX*2)/(out(1)+out(-1))),cx=padX+(W2-padX*2-(out(1)+out(-1))*z)/2+out(-1)*z,by=padT+(H2-padT-padB+m.h*z)/2,X=v=>(cx+v*z).toFixed(1),Y=v=>(by-v*z).toFixed(1),P=(p,s=1)=>p.map((q,i)=>(i?'L':'M')+X(q.x*k*s)+' '+Y(q.y*k)).join(''),g=[],T=(x,y,t,a='middle',e='')=>g.push(`<text x="${x}" y="${y}" text-anchor="${a}" ${e}>${t}</text>`),n=v=>Math.round(v);
+  const sec=hs[0]===-1&&hs.length===1?1:-1;
+  for(const s of hs)g.push(`<path d="${P(strap(d,st.c),s)}Z" fill="#1c338f" stroke="#fff" stroke-width="2"/>`);
+  g.push(`<path d="${P(st.c)}L${P([...st.c].reverse(),-1).slice(1)}Z" fill="#1c338f"/><path d="${P(st.sec,sec)}Z" fill="url(#hz)" stroke="#fff" stroke-width="1"/><path d="${P(st.edge)}${P(st.edge,-1)}M${X(-st.c[0].x*k)} ${Y(0)}H${X(st.c[0].x*k)}M${X(-m.rim/2)} ${Y(m.h)}H${X(m.rim/2)}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`);
+  // a ruler standing beside the pot, in wet millimetres
+  const rx=cx+out(1)*z+f*.9;let t='';for(let v=0;v<=m.h+.1;v+=10)t+=`M${rx} ${Y(v)}h${v%50?f*.35:f*.7}`;g.push(`<path d="M${rx} ${Y(0)}V${Y(m.h)}${t}" stroke="#fff" stroke-width="1.5" fill="none"/>`);for(let v=50;v<m.h-f*.9/z;v+=50)T(rx+f*.9,+Y(v)+f*.3,v,'start',`font-size="${f*.8}" opacity=".85"`);T(rx+f*.9,+Y(m.h)+f*.3,n(m.h),'start');
+  const dim=(w,y,off)=>{const yy=+Y(y)+off;g.push(`<path d="M${X(-w/2)} ${yy}H${X(w/2)}M${X(-w/2)} ${yy-5}v10M${X(w/2)} ${yy-5}v10" stroke="#ffb9a6" stroke-width="2"/>`);T(cx,yy-f*.35,n(w),'middle','paint-order="stroke" stroke="#1c338f" stroke-width="6" fill="#ffd9cc"')};
+  dim(m.rim,m.h,-f*.7);if(Math.abs(m.wy)>m.h*.04&&m.wy<m.h*.96)dim(m.w,m.wy,0);if(m.neck)dim(m.neck.w,m.neck.y,0);
+  {const yy=by+f*.7;g.push(`<path d="M${X(-m.foot/2)} ${yy}H${X(m.foot/2)}M${X(-m.foot/2)} ${yy-5}v10M${X(m.foot/2)} ${yy-5}v10" stroke="#ffb9a6" stroke-width="2"/>`);T(cx,yy+f*1.1,n(m.foot),'middle','fill="#ffd9cc"')}
+  return`<svg viewBox="0 0 ${W2} ${H2}" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="${f}" fill="#fff" role="img" aria-label="Blueprint at throwing size"><defs><pattern id="hz" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#4a61b5"/><path d="M0 0V9" stroke="#fff" stroke-width="2"/></pattern></defs>${g.join('')}</svg>`}
+let lock=null;const stayOn=async()=>{try{if(!$('thr').hidden&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}};
+function throwing(){const d=D(),m=wet(d),n=Math.round,E=$('thrD');$('thrT').textContent=d.name;
+  const rows=[['Clay',`${n(m.clay/10)*10} g`,m.handle?`plus ${n(m.handle.clay/10)*10} g for the handle`:''],['Height',n(m.h)],['Rim',n(m.rim)],...(m.neck?[['Neck',n(m.neck.w),`${n(m.neck.y)} up`]]:[]),['Widest',n(m.w),`${n(m.wy)} up`],['Base',n(m.foot)],['Floor',r1(m.floor)],['Wall',r1(m.wall[1]),m.wall.some(v=>Math.abs(v-m.wall[1])>.3)?`${r1(m.wall[0])} low, ${r1(m.wall[2])} at rim`:''],...(m.handle?[['Strap',`${n(m.handle.w)} × ${r1(m.handle.t)}`,`${n(m.handle.len)} long${m.handle.n>1?', two':''}`]]:[])];
+  $('thrN').innerHTML=rows.map(([a,b,c])=>`<dt>${a}${c?`<small>${c}</small>`:''}</dt><dd>${b}</dd>`).join('');E.innerHTML=throwSvg(d,Math.max(260,E.clientWidth),Math.max(200,E.clientHeight))}
+$('throwBtn').onclick=()=>{$('thr').hidden=false;throwing();stayOn();$('thrX').focus()};
+$('thrX').onclick=()=>{$('thr').hidden=true;lock?.release?.().catch(()=>{});lock=null;$('throwBtn').focus()};
+addEventListener('resize',()=>{if(!$('thr').hidden)throwing()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)stayOn()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('thr').hidden)$('thrX').click()});
 
 // carry one sketch into an idea of its own; the original and its branches stay put
 function seedIdea(){
@@ -1053,21 +1153,21 @@ const canSave=()=>!!dl||!window.claude;
 
 /* daily versions, kept in the same database: how things stood the first time the page was opened that day */
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-let days=[],lastBackup=0,daily=false;
+let days=[],lastBackup=0,daily=false,auto=null;
 const readDb=async path=>{const s=await db.collection(path).get();return s.docs.map(x=>({...x.data(),_id:x.id}))};
 async function keepDay(day,force){const n=Object.keys(S.designs).length;if(!db||!n)return false;if(!force&&days.some(q=>q._id===day))return true;
   const j=JSON.stringify({ideas:S.ideas,designs:S.designs}),P=Math.ceil(j.length/120000);for(let i=0;i<P;i++)await db.doc(`historydata/${day}-${i}`).set({day,i,json:j.slice(i*120000,(i+1)*120000)});
   const e={day,at:Date.now(),parts:P,len:j.length,designs:n,ideas:Object.keys(S.ideas).length};await db.doc('history/'+day).set(e);days=[{...e,_id:day},...days.filter(q=>q._id!==day)].sort((a,b)=>a._id<b._id?1:-1);return true}
 async function loadDay(q){let j='';for(let i=0;i<q.parts;i++){const s=await db.doc(`historydata/${q._id}-${i}`).get();if(!s.exists)throw 0;j+=s.data().json}if(j.length!==q.len)throw 0;return cleanSet(JSON.parse(j))}
-async function startVault(){if(daily||!db)return;daily=true;try{const m=await readDb('meta');lastBackup=m.find(q=>q._id==='backup')?.at||0;days=(await readDb('history')).sort((a,b)=>a._id<b._id?1:-1);await keepDay(today());
+async function startVault(){if(daily||!db)return;daily=true;try{const m=await readDb('meta');lastBackup=m.find(q=>q._id==='backup')?.at||0;auto=m.find(q=>q._id==='autobackup')||null;const tl=m.find(q=>q._id==='tiles');if(tl){TILES=cleanTiles(tl.tiles);try{localStorage.setItem('pots1s',JSON.stringify(TILES))}catch(e){}if(S.tab==='size'&&!drag)panel()}else if(Object.keys(TILES).length)keepTiles();days=(await readDb('history')).sort((a,b)=>a._id<b._id?1:-1);await keepDay(today());
     // keep the latest 14 days, then the first of each month for two years
 const first={};for(const q of days)first[q._id.slice(0,7)]=q._id;const months=Object.keys(first).sort().slice(-24),old=days.slice(14).filter(q=>!(first[q._id.slice(0,7)]===q._id&&months.includes(q._id.slice(0,7))));for(const q of old.slice(0,10)){for(let i=0;i<q.parts;i++)await db.doc(`historydata/${q._id}-${i}`).delete();await db.doc('history/'+q._id).delete();days=days.filter(z=>z!==q)}}catch(e){}backupDue()}
 const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d===1?'yesterday':d+' days ago'};
-function backupDue(){const due=Object.values(S.designs).filter(d=>!d.starter).length>2&&Date.now()-lastBackup>30*864e5;$('fileBtn').textContent=due?'Export (backup due)':'Export';$('vaultBtn').textContent='Backup and restore…'}
+function backupDue(){const due=Object.values(S.designs).filter(d=>!d.starter).length>2&&Date.now()-Math.max(lastBackup,auto?.ok||0)>30*864e5;$('fileBtn').textContent=due?'Export (backup due)':'Export';$('vaultBtn').textContent='Backup and restore…'}
 
 async function fullBackup(){
   const photos={},miss=[];for(const d of Object.values(S.designs))if(d.photo&&!photos[d.photo.key]){const u=await photoData(d.photo);u?photos[d.photo.key]=u:miss.push(d.name)}
-  return{text:JSON.stringify({app:'pot-sketchbook',format:FORMAT,saved:new Date().toISOString(),ideas:S.ideas,designs:S.designs,photos}),n:Object.keys(S.designs).length,p:Object.keys(photos).length,miss}}
+  return{text:JSON.stringify({app:'pot-sketchbook',format:FORMAT,saved:new Date().toISOString(),ideas:S.ideas,designs:S.designs,tiles:TILES,photos}),n:Object.keys(S.designs).length,p:Object.keys(photos).length,miss}}
 async function doBackup(){const b=await fullBackup();try{await saveFile(`pot sketchbook ${today()}.json`,b.text)}catch(e){if(e.code!=='declined')toast('Could not save the file here');return}
   lastBackup=Date.now();try{localStorage.setItem('pots1b',lastBackup);if(db)await db.doc('meta/backup').set({at:lastBackup})}catch(e){}backupDue();vault();toast(`Backed up ${b.n} sketches and ${b.p} photos${b.miss.length?`. Photo missing for ${b.miss.slice(0,3).join(', ')}`:''}`,null,7000)}
 
@@ -1082,11 +1182,11 @@ async function bring(set,how,photos={}){
 const inThat=id=>Object.values(S.designs).filter(d=>d.idea===id);
 // photos that came from a file but aren't on this copy's server get stored there again
 async function refile(list){if(!store)return;for(const d of list){const ph=S.designs[d.id]?.photo;if(!ph)continue;try{if(ph.id){const q=await fetch('/api/admin/sketchbook/photo/'+ph.id).catch(()=>null);if(q&&q.ok)continue}const u=await heldPhoto(ph.key);if(!u)continue;const q=await store.upload(toBlob(u),{type:toBlob(u).type});for(const x of Object.values(S.designs))if(x.photo?.key===ph.key){x.photo.id=q.id;touch('designs',x.id)}}catch(e){}}}
-async function restoreFile(f){let j;try{j=JSON.parse(await f.text())}catch(e){return toast('That isn’t a sketchbook backup')}
+async function restoreFile(f){let j;try{const z=/\.gz$/i.test(f.name||'')?await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text():await f.text();j=JSON.parse(z)}catch(e){return toast('That isn’t a sketchbook backup')}
   if(!j||typeof j.designs!=='object'||!j.designs)return toast('That isn’t a sketchbook backup');if(j.format>FORMAT)toast('This backup is from a newer version. Some details may be lost.');const set=cleanSet(j);if(!Object.keys(set.designs).length)return toast('No usable sketches in that file');
-  $('vault').hidden=true;await bring(set,'add',j.photos);if(set.bad)toast(`${set.bad} damaged entries were skipped`,null,6000)}
+  $('vault').hidden=true;const tl=cleanTiles(j.tiles);let more=0;for(const k of Object.keys(tl))for(const t of tl[k])if(!(TILES[k]||[]).some(x=>x.w===t.w&&x.f===t.f&&x.at===t.at)){(TILES[k]??=[]).push(t);more=1}if(more)keepTiles();await bring(set,'add',j.photos);if(set.bad)toast(`${set.bad} damaged entries were skipped`,null,6000)}
 function vault(){const el=$('vaultIn'),n=Object.keys(S.designs).length,b=lastBackup||+(()=>{try{return localStorage.getItem('pots1b')}catch(e){return 0}})();
-  el.innerHTML=`<h2>Backup and restore</h2><p><b>${n} sketches in ${Object.keys(S.ideas).length} ideas.</b> Last full backup: ${b?ago(b):'never'}.</p><button class="go" id="vGo">Back up everything</button><p>One file with every sketch, note and photo. Keep it somewhere outside Claude, such as Google Drive.</p><button id="vFile">Restore from a backup file</button><p>Adds what’s missing and takes newer versions. Nothing is deleted.</p>${db?`<h3>Earlier days</h3>${days.length?days.slice(0,30).map(q=>`<div class="vd" data-d="${esc(q._id)}"><span><b>${esc(new Date(q._id+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b>${+q.designs||0} sketches</span><button data-h="add">Bring back what’s missing</button><button data-h="back">Put back as it was</button></div>`).join(''):'<p>The first version is saved the next time you open the page.</p>'}`:''}<button id="vShut">Close</button>`;
+  el.innerHTML=`<h2>Backup and restore</h2><p><b>${n} sketches in ${Object.keys(S.ideas).length} ideas.</b> Last full backup: ${b?ago(b):'never'}.</p>${auto||window.AUTOBACKUP?`<p>${auto?.ok?`<b>Emailed automatically ${ago(auto.ok)}.</b> It is sent every Monday.`:'<b>Automatic weekly backup is not working yet.</b>'}${auto?.error?' Last try failed: '+esc(auto.error):''}</p>`:''}<button class="go" id="vGo">Back up everything</button><p>One file with every sketch, note and photo. Keep it somewhere outside Claude, such as Google Drive.</p><button id="vFile">Restore from a backup file</button><p>Adds what’s missing and takes newer versions. Nothing is deleted.</p>${db?`<h3>Earlier days</h3>${days.length?days.slice(0,30).map(q=>`<div class="vd" data-d="${esc(q._id)}"><span><b>${esc(new Date(q._id+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b>${+q.designs||0} sketches</span><button data-h="add">Bring back what’s missing</button><button data-h="back">Put back as it was</button></div>`).join(''):'<p>The first version is saved the next time you open the page.</p>'}`:''}<button id="vShut">Close</button>`;
   $('vGo').disabled=!canSave();$('vGo').onclick=doBackup;$('vFile').onclick=()=>$('vPick').click();$('vShut').onclick=()=>$('vault').hidden=true;
   el.querySelectorAll('[data-h]').forEach(x=>x.onclick=async()=>{const q=days.find(z=>z._id===x.closest('.vd').dataset.d);x.disabled=true;try{const set=await loadDay(q);if(x.dataset.h==='add')for(const c of['ideas','designs'])for(const id of Object.keys(set[c]))if(S[c][id])delete set[c][id];$('vault').hidden=true;await bring(set,x.dataset.h)}catch(e){toast('That day’s copy can’t be read')}x.disabled=false})}
 $('vaultBtn').onclick=()=>{$('fileMenu').hidden=true;$('vault').hidden=false;vault()};$('vPick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFile(f)};
@@ -1121,9 +1221,9 @@ $('wild').oninput=e=>{S.wild=+e.target.value;local()};$('tParked').onclick=()=>{
 $('delIdea').onclick=()=>{const i=clone(S.ideas[S.idea]),ds=inIdea().map(clone);ds.forEach(d=>rm(d.id));delete S.ideas[i.id];touch('ideas',i.id);ensure();fitView();all();toast('Deleted '+i.name,()=>{S.ideas[i.id]=i;touch('ideas',i.id);ds.forEach(d=>{S.designs[d.id]=d;touch('designs',d.id)});S.idea=i.id;ensure();fitView();all()})};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range')return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?hop(fut,hist):hop(hist,fut)}else if(e.metaKey||e.ctrlKey)return;else if('dpm'.includes(k)&&k.length===1)document.querySelector(`[data-tool=${{d:'draw',p:'pull',m:'measure'}[k]}]`).click();else if(k==='s')$('tSnap').click();else if(k==='g')$('tGrid').click();else if((k==='backspace'||k==='delete')&&!$('ptBtns').hidden)$('ptDel').click()});
 const ro=new ResizeObserver(()=>{if(ideasOpen||tableOpen||drag)return;if(pad.clientWidth!==W||pad.clientHeight!==Hh){W=pad.clientWidth;Hh=pad.clientHeight;fitView();draw()}render()});
-init3d();frame();fitView();all();ro.observe(pad);ro.observe(view);connect();
+init3d();frame();fitView();all();ro.observe(pad);ro.observe(view);connect().then(arrive);addEventListener('hashchange',arrive);
 (async()=>{try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}})();
-if(location.search==='?test')window.__t={cleanDesign,cleanSet,fullBackup,restoreFile,vaultState:()=>({days,lastBackup}),rescale,prof,hcurve,V:()=>V,T:()=>T,fingers,blueprint,openImport,I:()=>I,PH,S,D,stats,stl,template,curve,G:()=>G};
+if(location.search==='?test')window.__t={cleanDesign,cleanSet,fullBackup,restoreFile,vaultState:()=>({days,lastBackup}),rescale,prof,hcurve,wet,TILES:()=>TILES,flush,nearest,lookbook,outline,unlike,reread,LB:()=>LB,V:()=>V,T:()=>T,fingers,blueprint,openImport,I:()=>I,PH,S,D,stats,stl,template,curve,G:()=>G};
 }
 </script>
 </body>

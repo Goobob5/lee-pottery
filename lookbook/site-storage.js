@@ -11,5 +11,6 @@ const all=()=>{if(!document.hidden)Object.keys(subs).forEach(look)};setInterval(
 const write=async(p,o)=>{const[c,id]=p.split('/');writes++;try{await call(API+'?path='+encodeURIComponent(NAME[c]+'/'+id),o)}finally{writes--;moved++}};
 const db={collection:c=>({onSnapshot:f=>{(subs[c]??=[]).push(f);look(c)}}),doc:p=>({set:v=>write(p,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(v)}),delete:()=>write(p,{method:'DELETE'})})};
 const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)}};
+window.SKETCHES=async()=>{const get=async c=>(await(await call(API+'?c='+c)).json()).docs.map(x=>{try{return{...JSON.parse(x.data),id:x.id}}catch{return null}}).filter(Boolean);const[ideas,designs]=await Promise.all([get('ideas'),get('designs')]);return{ideas,designs}};
 window.claude={use:async n=>({db,downloads})[n]??null};
 })();

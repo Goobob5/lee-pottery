@@ -15,6 +15,7 @@ const db={collection:c=>({get:async()=>({docs:(await list(c)).map(x=>doc(x.id,x.
   doc:p=>({get:async()=>{const j=await(await call(API+'?path='+encodeURIComponent(p))).json();return doc(p.split('/')[1],j.data)},set:v=>write(p,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(v)}),delete:()=>write(p,{method:'DELETE'})})};
 const assets={upload:async(b,o={})=>(await call(API+'/photo/new',{method:'POST',headers:{'content-type':o.type||b.type||'image/jpeg'},body:b})).json()};
 const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);return{status:'saved'}}};
+window.LOOKBOOK='/pot-lookbook/';window.AUTOBACKUP=true;
 window.claude={use:async n=>({db,assets,downloads})[n]??null};
 if(navigator.serviceWorker)navigator.serviceWorker.register('/admin/sketchbook/sw.js',{scope:'/admin/sketchbook'}).catch(()=>{});
 })();

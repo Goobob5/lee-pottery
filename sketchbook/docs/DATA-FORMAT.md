@@ -26,3 +26,7 @@ Older backups with only `ideas` and `designs` still load.
 | `photo` | `key` into `photos`, plus where the rim and foot sit in the picture |
 
 Volume is the inside profile spun around the centre line. Clay weight is the wall's volume times an assumed density.
+
+**ref** (on a design, optional): `id, t`, the lookbook pot it started from.
+
+**tiles** (in backups, and in `meta/tiles`): fired test tiles for each clay key, as `{w, f, at}`: wet length, fired length, when added. Shrinkage is the mean of `1 - f/w`.
