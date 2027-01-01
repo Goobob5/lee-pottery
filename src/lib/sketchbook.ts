@@ -7,7 +7,7 @@ import { db } from './db';
  * sketchbook/docs/DATA-FORMAT.md. Photos sit in the database rather than Blob
  * because Blob files are public to anyone with the link.
  */
-export const COLLECTIONS = ['ideas', 'designs', 'history', 'historydata', 'meta'] as const;
+export const COLLECTIONS = ['ideas', 'designs', 'history', 'historydata', 'meta', 'lookpicks', 'looksets'] as const;
 export const MAX_DOC_BYTES = 1_000_000;
 export const MAX_PHOTO_BYTES = 4_000_000;
 

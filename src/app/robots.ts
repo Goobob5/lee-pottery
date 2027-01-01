@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // The admin console and API routes are private plumbing, not content.
-      disallow: ['/admin', '/api'],
+      disallow: ['/admin', '/api', '/pot-lookbook'],
     },
     sitemap: `${base}/sitemap.xml`,
     host: base,
