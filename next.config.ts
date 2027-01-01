@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The sketchbook page is read from disk at runtime, so ship it with that route.
+  outputFileTracingIncludes: {
+    '/admin/sketchbook': ['./sketchbook/dist/site.html'],
+  },
   images: {
     // Product photos uploaded from the phone live on Vercel Blob. Existing
     // repo-file photos (paths starting with `/`) keep working with no config;

@@ -42,3 +42,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sketchbook backups hold unreleased designs; this repo is public
+pot sketchbook *.json
+__pycache__/
+.pytest_cache/
