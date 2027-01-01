@@ -94,13 +94,13 @@ dialog::backdrop{background:#0b1438cc}
 #ex{padding:0 22px 24px}#ex section{border-top:1px solid var(--line);padding:14px 0 4px}#ex h3{margin:0;font-size:17px}#ex header{all:unset;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}#ex p{margin:0;color:var(--soft);font-size:14px}#ex .more{margin-left:auto;min-height:36px}
 #ex .strip figure{margin:0;flex:none;width:104px;font-size:13px;line-height:1.25}#ex .strip .t{width:104px}#ex .strip figcaption{padding:4px 2px}#ex .me .t{outline:4px solid #e8704f;outline-offset:-4px}#ex .me figcaption{font-weight:700}
 button:disabled{opacity:.4;cursor:default}
-.acts{display:flex;flex-wrap:wrap;gap:8px}.go{background:var(--cobalt);color:#fff}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600;text-decoration:none}a.go{color:#fff}.acts{display:flex;flex-wrap:wrap;gap:8px}.go{background:var(--cobalt);color:#fff}
 #x{position:absolute;right:10px;top:10px;width:44px;padding:0;font-size:22px;z-index:2}
 #msg{font-size:14px;color:var(--soft);min-height:1.5em;margin:0}
 @media(max-width:720px){#d{grid-template-columns:1fr}}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><button id="x" aria-label="Close">×</button><div id="d"><div id="ph"><canvas id="cv" width="640" height="640" role="img"></canvas></div>
-<div id="tx"><h2 id="dt"></h2><dl id="dl"></dl><div id="prof"></div><div class="acts"><button id="dp" aria-pressed="false">Pick</button><button id="cp" class="go">Copy photo</button><button id="sv" hidden>Save photo</button></div><p id="msg" role="status"></p><div class="acts"><button id="pv">Previous</button><button id="nx">Next</button></div></div></div><div id="ex"></div></dialog>
+<div id="tx"><h2 id="dt"></h2><dl id="dl"></dl><div id="prof"></div><div class="acts"><button id="dp" aria-pressed="false">Pick</button><a id="sk" class="btn go" hidden>Open in sketchbook</a><button id="cp">Copy photo</button><button id="sv" hidden>Save photo</button></div><p id="msg" role="status"></p><div class="acts"><button id="pv">Previous</button><button id="nx">Next</button></div></div></div><div id="ex"></div></dialog>
 
 <script>{
 const $=i=>document.getElementById(i),G=$('g');
@@ -184,10 +184,20 @@ function row(n,sub,o,v,id){const l=match(o),s=el('article',{className:'set'}),sh
   s.append(el('header',{},el('h3',{},n),el('p',{},sub?sub+'. '+num(l.length)+' photos':num(l.length)+' photos'),...(id?[el('button',{className:'more',onclick:async()=>{const was=sets.get(id);sets.delete(id);run();try{if(db)await db.doc('sets/'+id).delete();else keepLocal()}catch{sets.set(id,was);run()}}},'Remove')]:[]),el('button',{className:id?'':'more',onclick:()=>go(o,v||'photo')},v==='time'?'Open timeline':'Open')));
   s.append(el('div',{className:'strip'},...show.map(x=>tile(x,()=>open(x,-1)))));return s}
 let built=null;
+/* ---------- pots shaped like your sketches. SKETCHES comes from the site; elsewhere this section is left out ---------- */
+// the sketchbook's own curve: smooth through the points, straight into a corner
+function curve(n,per=14){const out=[],hyp=Math.hypot,lerp=(a,b,t)=>a+(b-a)*t;for(let i=0;i<n.length-1;i++){const p1=n[i],p2=n[i+1],p0=i&&!p1.c?n[i-1]:null,p3=i<n.length-2&&!p2.c?n[i+2]:null,d2=Math.sqrt(hyp(p2.x-p1.x,p2.y-p1.y))||1e-3,h=(a,b,o,d1)=>{d1=Math.max(d1,1e-3);const k=3*d1*(d1+d2),q=2*d1*d1+3*d1*d2+d2*d2;return{x:(d1*d1*b.x-d2*d2*o.x+q*a.x)/k,y:(d1*d1*b.y-d2*d2*o.y+q*a.y)/k}};
+  let b1=p0&&h(p1,p2,p0,Math.sqrt(hyp(p1.x-p0.x,p1.y-p0.y))),b2=p3&&h(p2,p1,p3,Math.sqrt(hyp(p3.x-p2.x,p3.y-p2.y)));if(!b1)b1=b2?{x:(p1.x+b2.x)/2,y:(p1.y+b2.y)/2}:{x:lerp(p1.x,p2.x,1/3),y:lerp(p1.y,p2.y,1/3)};if(!b2)b2=p0?{x:(p2.x+b1.x)/2,y:(p2.y+b1.y)/2}:{x:lerp(p1.x,p2.x,2/3),y:lerp(p1.y,p2.y,2/3)};
+  for(let k=i?1:0;k<=per;k++){const t=k/per,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;out.push({x:Math.max(0,a*p1.x+b*b1.x+c*b2.x+d*p2.x),y:Math.max(0,a*p1.y+b*b1.y+c*b2.y+d*p2.y)})}}return out}
+function sketchOutline(d){const c=curve(d.nodes),h=Math.max(...c.map(p=>p.y));if(!(h>5))return null;const at=y=>{let r=0;for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];if((a.y-y)*(b.y-y)<=0&&a.y!==b.y)r=Math.max(r,a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y))}return r};return[...Array(40)].map((_,i)=>at(Math.min(.996,Math.max(.004,i/39))*h)/h)}
+let mySketches=null;
+async function loadSketches(){if(!window.SKETCHES)return;try{const{ideas,designs}=await SKETCHES();mySketches=ideas.sort((a,b)=>(b.at||0)-(a.at||0)).map(i=>{const l=designs.filter(d=>d.idea===i.id&&d.status!=='parked'&&Array.isArray(d.nodes)&&d.nodes.length>1).sort((a,b)=>(b.at||0)-(a.at||0)),d=l.find(d=>d.status==='chosen')||l[0],p=d&&sketchOutline(d);if(!p)return null;
+    const near=D.filter(z=>z.p&&!z.top&&!z.k).map(z=>[gap({p},z)+(d.handle?.on&&!z.hp?.03:0),z]).sort((a,b)=>a[0]-b[0]).slice(0,60).map(a=>a[1].id);return{name:i.name,sketch:d.name,id:d.id,near}}).filter(Boolean);if(view==='sets'&&!$('dlg').open)run()}catch{}}
+function sketchRows(){if(!mySketches?.length)return[];return[el('div',{},el('h2',{},'Like your sketches'),...mySketches.map(m=>{const r=row(m.name,`Closest in outline to ${m.sketch}`,{like:{label:`Like ${m.sketch}, from ${m.name}`,ids:m.near}});r.querySelector('.more').before(el('a',{className:'btn',style:'margin-left:auto;background:var(--pale);min-height:38px',href:'/admin/sketchbook#sketch='+m.id},'See the sketch'));r.querySelector('.more').style.marginLeft=0;return r}))]}
 function showSets(){
   const mine=el('div',{},el('h2',{},'Yours'));if(!sets.size)mine.append(el('p',{style:'color:var(--soft);margin:6px 0'},'None yet. Filter the photos, or open a pot and choose See all, then Save as collection.'));
   for(const[id,s]of[...sets].sort((a,b)=>b[1].at-a[1].at)){let o;try{o=JSON.parse(s.f)}catch{continue}mine.append(row(s.name,'',o,s.view,id))}
-  built||=START.map(([h,l])=>el('div',{},el('h2',{},h),...l.map(a=>row(...a))));$('sets').replaceChildren(mine,...built);$('n').textContent=`${sets.size+START.flatMap(a=>a[1]).length} collections`;
+  built||=START.map(([h,l])=>el('div',{},el('h2',{},h),...l.map(a=>row(...a))));$('sets').replaceChildren(...sketchRows(),mine,...built);$('n').textContent=`${sets.size+START.flatMap(a=>a[1]).length} collections`;
 }
 // ---- explore from one pot
 const gap=(a,b)=>{const p=prof(a),q=prof(b);let s=0;const m=Math.max(...p),n=Math.max(...q);for(let i=0;i<40;i++)s+=Math.abs(p[i]/m-q[i]/n);return s/40+.5*Math.abs(Math.log(m/n))};
@@ -211,7 +221,7 @@ async function open(x,k=V.indexOf(x)){
   $('dl').replaceChildren();$('ex').replaceChildren();c.fillStyle='#e6e9f5';c.fillRect(0,0,640,640);$('cv').setAttribute('aria-label','Photo: '+x.t);
   const P=$('prof'),p=prof(x);P.hidden=!p;if(p){const[w,top]=wide(x),g=sv('svg',{viewBox:`-150 ${100-top} 300 ${top}`},sv('path',{d:extra(x),fill:'#ffb9a655',stroke:'#ffb9a6','stroke-width':.8}),sv('path',{d:path(p),fill:'#ffffff26',stroke:'#fff','stroke-width':1.2}),sv('path',{d:'M0 -4V104',stroke:'#ffb9a6','stroke-width':.7,'stroke-dasharray':'3 2'}));
     const t=sv('text',{x:w+8,y:54,style:'font-size:9px'});t.textContent=x.h?x.h+' mm':'';g.append(t);P.replaceChildren(g)}
-  $('pv').disabled=k<1;$('nx').disabled=k<0||k>=V.length-1;$('cp').disabled=$('sv').disabled=true;paint();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+  $('sk').hidden=!window.SKETCHES||!!(x.k||x.top)||x.f==='tile & plaque'||x.f==='plate & dish';$('sk').href='/admin/sketchbook#from='+x.id;$('pv').disabled=k<1;$('nx').disabled=k<0||k>=V.length-1;$('cp').disabled=$('sv').disabled=true;paint();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
   const im=new Image,j=x.i%16;im.src=`p/${x.b}${Math.floor(x.i/16)}.webp`;
   im.onload=()=>{if(ok()){c.drawImage(im,j%4*640,Math.floor(j/4)*640,640,640,0,0,640,640);x.seen=1;if(x.lw)$('cp').disabled=$('sv').disabled=false}};im.onerror=()=>{if(ok())$('msg').textContent='The photo did not load. Use the source link.'};
   let y;try{y=await details(x)}catch{if(ok())$('msg').textContent='The details did not load. Close this and try again.';return}
@@ -253,6 +263,7 @@ const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json
   try{const B=await get('batches.json'),all=await Promise.all(B.map(b=>get(`index-${b.b}.json`)));
     all.forEach((a,bi)=>a.forEach((x,i)=>{if(x.hide)return;x.b=B[bi].b;x.i=i;x.n_=D.length;x.r||='Unplaced';x.sr||='Other';ID.set(x.id,x);SL.set(x.b+i,x);D.push(x)}))}
   catch{$('none').hidden=false;$('none').textContent='The photo list did not load. Reload the page.';return}
+  try{const C=(await get('curated.json')).map(([n,sub,ids])=>[n,sub,{like:{label:n,ids:ids.filter(i=>ID.has(i))}}]);START.unshift(['Hand-picked',C.filter(c=>c[2].like.ids.length)])}catch{}
   for(const x of D){x.find=[x.t,x.f,x.r,x.cul,x.d,x.q,...(x.tag||[])].join(' ').toLowerCase();x.q=0}
   // mixed order: deal from eight shuffled sheets at a time, so variety stays cheap to load
   const sh=new Map;for(const x of D){const s=x.b+Math.floor(x.i/40);sh.has(s)?sh.get(s).push(x):sh.set(s,[x])}
@@ -267,6 +278,7 @@ const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json
   try{for(const i of JSON.parse(localStorage.getItem('pl-picks')||'[]'))picks.add(i)}catch{}
   try{for(const[k,v]of JSON.parse(localStorage.getItem('pl-sets')||'[]'))sets.set(k,v)}catch{}
   run();paint();
+  const land=()=>{const m=location.hash.match(/^#pot=([\w-]+)$/),x=m&&ID.get(m[1]);if(x){history.replaceState(null,'',location.pathname);open(x)}else if(location.hash==='#sketches'){setView('sets');run()}};land();addEventListener('hashchange',land);loadSketches();
   window.claude?.use('downloads').then(d=>{dl=d;$('sv').hidden=!d});
   const d=await window.claude?.use('db');if(!d)return;
   d.collection('picks').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;db=d;picks.clear();for(const k of s.docs)picks.add(k.id);paint();if(only&&!$('dlg').open)run()},()=>{});

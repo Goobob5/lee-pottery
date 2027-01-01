@@ -142,3 +142,57 @@ def test_every_screen_opens(open_page):
     pg = open_page(golden_seed())
     for t in ("shape", "size", "vol", "handle", "glaze"): pg.click(f"[data-tab={t}]")
     pg.click("#vIdeas"); pg.click("#vTable"); pg.wait_for_timeout(1500); pg.click("#tk [data-k=shelf]"); pg.click("#vSketch"); pg.set_viewport_size({"width": 390, "height": 800}); pg.wait_for_timeout(300); assert pg.evaluate("document.documentElement.scrollWidth") <= 390
+
+# ---------- added January 2027: save status, test tiles, throwing, lookbook
+def test_says_when_work_is_only_on_this_device(open_page):
+    pg = open_page(golden_seed()); pg.wait_for_function("document.getElementById('saved').textContent==='Saved'")
+    pg.evaluate("window.__real=claude.use; __t.S.tab='size'")
+    # the server stops answering: every write fails
+    pg.evaluate("claude.use('db').then(db=>{window.__doc=db.doc;db.doc=()=>({set:async()=>{throw Error('down')},delete:async()=>{throw Error('down')}})})")
+    pg.evaluate("document.getElementById('ideaName').value='Renamed';document.getElementById('ideaName').oninput({target:{value:'Renamed'}})")
+    pg.wait_for_function("document.getElementById('saved').textContent==='Only on this device'")
+    pg.evaluate("claude.use('db').then(db=>{db.doc=window.__doc})"); pg.click("#saved")
+    pg.wait_for_function("document.getElementById('saved').textContent==='Saved'")
+    assert "Renamed" in pg.evaluate("Object.values(__st.ideas).map(i=>i.name)")
+
+def test_offline_copy_never_claims_to_be_saved_elsewhere(open_page):
+    pg = open_page(claude=False, local=golden_seed() | {"p": {}, "synced": [], "dirty": []})
+    pg.wait_for_function("document.getElementById('saved').textContent==='Only on this device'", timeout=9000)
+
+def test_shrinkage_comes_from_fired_tiles(open_page):
+    pg = open_page(golden_seed()); pg.click("[data-tab=size]")
+    for fired in ("88", "87"): pg.fill("#tlF", fired); pg.click("#tlAdd")
+    assert "12.5%" in pg.inner_text("#panel") and pg.locator("#tlList button").count() == 2
+    pg.click("#tlAll"); pg.wait_for_timeout(1200)
+    clay = pg.evaluate("__t.D().clay")
+    assert pg.evaluate("c=>Object.values(__st.designs).filter(d=>d.clay===c).every(d=>d.shrink===12.5)", clay)
+    assert pg.evaluate("__st.meta.tiles.tiles")[clay][0]["f"] == 88
+    pg.fill("#tlF", "40"); pg.click("#tlAdd"); assert pg.locator("#tlList button").count() == 2, "an impossible tile is refused"
+
+def test_throwing_shows_only_wet_sizes(open_page):
+    pg = open_page(golden_seed())
+    for i in GOLDEN["designs"]:
+        pg.evaluate("i=>{__t.S.idea=__t.S.designs[i].idea;__t.S.cur=i}", i); pg.click("#throwBtn")
+        st, w = pg.evaluate("[__t.stats(__t.D()),__t.wet(__t.D())]"); k = 1 / (1 - GOLDEN["designs"][i]["shrink"] / 100)
+        assert abs(w["h"] - st["h"] * k) < .01 and abs(w["rim"] - st["rim"] * k) < .01 and abs(w["foot"] - st["foot"] * k) < .01
+        seen = pg.inner_text("#thrN").split("\n"); assert str(round(st["h"] * k)) in seen and str(round(st["w"] * k)) in seen
+        assert pg.evaluate("(()=>{const a=document.querySelector('#thrD').getBoundingClientRect();return[...document.querySelectorAll('#thrD text')].every(t=>{const b=t.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})})()"), i + ": a size runs off the sheet"
+        pg.click("#thrX")
+
+def test_emailed_backup_restores_as_it_is(open_page):
+    import gzip
+    j = golden_seed() | {"app": "pot-sketchbook", "format": 1, "photos": {}, "tiles": {"speck": [{"w": 100, "f": 87.5, "at": 5}]}}
+    pg = open_page(); pg.set_input_files("#vPick", {"name": "pot sketchbook 2027-01-04.json.gz", "mimeType": "application/gzip", "buffer": gzip.compress(json.dumps(j).encode())}); pg.wait_for_timeout(1500)
+    assert pg.evaluate(counts)[1] == len(j["designs"]) and pg.evaluate("__t.TILES().speck[0].f") == 87.5
+
+def test_lookbook_stays_hidden_without_a_lookbook(open_page):
+    assert open_page(golden_seed()).locator("#tabLike").is_hidden()
+
+@pytest.mark.parametrize("w,h", [(360, 740), (390, 844), (820, 1180), (1024, 768)])
+def test_fits_phones_and_tablets(browser, w, h):
+    c = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=w < 500); c.add_init_script(STORE.replace("SEED", json.dumps(golden_seed()))); pg = c.new_page()
+    pg.route("**/*", lambda r: r.fulfill(body=LIB, content_type="text/javascript") if "three.min" in r.request.url else r.fulfill(body=PAGE, content_type="text/html") if r.request.url.startswith("https://pots.test/?") else r.fulfill(status=404))
+    pg.goto("https://pots.test/?test"); pg.wait_for_function("window.__t"); pg.wait_for_timeout(600)
+    off = "[...document.querySelectorAll('header button, header select')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1||b.scrollWidth>b.clientWidth+1)}).map(b=>b.textContent.trim().slice(0,30))"
+    assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth") and pg.evaluate(off) == []
+    pg.click("#throwBtn"); assert pg.evaluate("[...document.querySelectorAll('#thrN dd,#thrX')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"); c.close()
