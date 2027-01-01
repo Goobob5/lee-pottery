@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getCatalog, getCatalogProduct } from '@/lib/catalog';
 import { pieceImageUrl, pieceUrl, productJsonLd } from '@/lib/site';
+import { CHECKOUT_ENABLED } from '@/lib/shop';
 import CollectionGrid from './CollectionGrid';
 
 type Props = {
@@ -13,14 +14,14 @@ function pieceIdOf(sp: { piece?: string | string[] }): string | null {
 }
 
 const COLLECTION_META: Metadata = {
-  title: 'The collection',
+  title: 'Handmade ceramics: the collection',
   description: 'One-of-a-kind ceramics and small batches, thrown by hand in Sydney by Richard Lee.',
   alternates: { canonical: '/collection' },
 };
 
 // When the collection page is opened to a specific piece (`?piece=…`), the
 // metadata describes that piece so a shared/pasted link unfurls as the piece —
-// its photo, name and price — rather than a generic site card.
+// its photo and name — rather than a generic site card.
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const id = pieceIdOf(await searchParams);
   if (!id) return COLLECTION_META;
@@ -29,8 +30,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (!p) return COLLECTION_META;
 
   const image = pieceImageUrl(p);
-  const priceLine = p.sold ? 'Sold' : `$${p.price} AUD`;
-  const description = `${p.desc} — ${priceLine}.`;
+  const status = p.sold ? ' Sold.' : CHECKOUT_ENABLED ? ` $${p.price} AUD.` : '';
+  const description = `${p.desc}${status}`;
   const ogTitle = `${p.name} — Lee Pottery`;
 
   return {
@@ -64,9 +65,8 @@ export default async function CollectionRoute({ searchParams }: Props) {
       {piece && (
         <script
           type="application/ld+json"
-          // schema.org Product data so Google can index the piece with its price
-          // and availability. Regenerated per request from live catalog data.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(piece)) }}
+          // schema.org data for the piece, regenerated per request from live catalog data.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(piece)).replace(/</g, '\\u003c') }}
         />
       )}
       <CollectionGrid />

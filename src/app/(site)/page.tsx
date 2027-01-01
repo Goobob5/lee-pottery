@@ -14,6 +14,13 @@ import styles from './HomePage.module.css';
 
 const INSTAGRAM_URL = 'https://instagram.com/lee.pottery.sydney';
 
+const STUDIO_PHOTOS = [
+  { src: '/images/studio/throwing.webp', alt: 'Throwing on the wheel' },
+  { src: '/images/studio/bench.webp', alt: 'Unglazed mugs and jugs on the bench' },
+  { src: '/images/studio/process-drawn.webp', alt: 'A large jar painted with a blue crab' },
+  { src: '/images/studio/market-stall.webp', alt: 'Richard at his market stall' },
+];
+
 function InstagramIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -146,12 +153,12 @@ export default function Home() {
         <LookbookGrid products={products} />
       </section>
 
-      {/* Instagram — newest from the studio */}
+      {/* Studio photos, linking to Instagram */}
       <section className={`${styles.section} ${styles.withTopRule}`}>
         <div className={styles.sectionHead}>
           <div className={styles.sectionHeadCol}>
             <span className={styles.igEyebrow}>Follow and see how it&rsquo;s made</span>
-            <h2 className={styles.sectionTitle}>Newest from the studio</h2>
+            <h2 className={styles.sectionTitle}>From the studio</h2>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className={styles.igHandle}>@lee.pottery.sydney</a>
           </div>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className={styles.igFollowBtn}>
@@ -160,9 +167,9 @@ export default function Home() {
           </a>
         </div>
         <div className={styles.igGrid}>
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <a key={n} href={INSTAGRAM_URL} target="_blank" rel="noopener" className={styles.igTile}>
-              <span className={styles.igPlaceholderLabel}>Latest post {n}</span>
+          {STUDIO_PHOTOS.map((p) => (
+            <a key={p.src} href={INSTAGRAM_URL} target="_blank" rel="noopener" className={styles.igTile} aria-label={`${p.alt}. Opens Instagram`}>
+              <Image src={p.src} alt="" fill sizes="(max-width: 760px) 50vw, 25vw" style={{ objectFit: 'cover' }} />
               <div className={styles.igOverlay}>
                 <InstagramIcon size={26} />
               </div>

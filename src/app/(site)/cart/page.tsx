@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import Button from '@/components/Button';
 import ProductPhoto from '@/components/ProductPhoto';
 import { useCart } from '@/lib/cart-context';
 import { useCatalog } from '@/lib/catalog-context';
+import { CHECKOUT_ENABLED } from '@/lib/shop';
 import type { Product } from '@/lib/products';
 import styles from './CartPage.module.css';
 
@@ -15,6 +17,11 @@ function redirectTo(url: string) {
 }
 
 export default function CartPage() {
+  if (!CHECKOUT_ENABLED) redirect('/collection');
+  return <Cart />;
+}
+
+function Cart() {
   const { cartIds, removeFromCart } = useCart();
   const { products } = useCatalog();
   const [checkingOut, setCheckingOut] = useState(false);

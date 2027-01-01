@@ -112,7 +112,8 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const FILTER_TYPES = ['All', 'Bowls', 'Mugs', 'Plates', 'Vases', 'Bottles', 'Platters'] as const;
-export const TOPICS = ['A commission', 'Stocking my work', 'A market or exhibition', 'Something else'] as const;
+export const PIECE_TOPIC = 'A piece I saw';
+export const TOPICS = [PIECE_TOPIC, 'A commission', 'Stocking my work', 'A market or exhibition', 'Something else'] as const;
 
 export function getProduct(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id);

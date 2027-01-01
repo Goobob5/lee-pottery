@@ -7,6 +7,10 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Built by sketchbook/build.py, or third-party code.
+    "sketchbook/**",
+    "lookbook/**",
+    "public/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

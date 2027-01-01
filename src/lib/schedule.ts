@@ -1,6 +1,5 @@
 export const SCHEDULE = [
   { status: 'Every fourth Saturday', label: 'Kirribilli Markets', detail: 'Monthly · Bradfield Park, Milsons Point' },
-  { status: 'Sep 18–20', label: 'Big Design Market', detail: 'Come find my stall · Sydney' },
   { status: 'Open now', label: 'Commissions', detail: 'A few slots open this season' },
 ];
 

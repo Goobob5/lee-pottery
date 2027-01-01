@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import Button from '@/components/Button';
 import styles from './NewsletterPopup.module.css';
@@ -182,11 +181,7 @@ export default function NewsletterPopup() {
               </Button>
             </form>
             <p className={styles.finePrint}>
-              No spam — just kiln drops. Unsubscribe any time. See our{' '}
-              <Link href="/enquire" className={styles.privacyLink}>
-                privacy note
-              </Link>
-              .
+              Only kiln drops. Unsubscribe any time.
             </p>
           </>
         ) : (

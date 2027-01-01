@@ -111,13 +111,6 @@
   font: 400 12.5px/1.5 var(--font-sans);
   color: var(--cobalt-500);
 }
-.privacyLink {
-  color: var(--cobalt-600);
-  text-decoration: underline;
-}
-.privacyLink:hover {
-  color: var(--cobalt-800);
-}
 
 .signature {
   display: block;

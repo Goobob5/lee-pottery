@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Button from '@/components/Button';
-import { TOPICS } from '@/lib/products';
+import { PIECE_TOPIC, TOPICS } from '@/lib/products';
 import styles from './EnquirePage.module.css';
 
 const FORMSPREE_ENDPOINT = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
@@ -28,8 +28,14 @@ function EnquireForm() {
     if (topicParam && (TOPICS as readonly string[]).includes(topicParam)) {
       setTopic(topicParam);
     }
+    const piece = searchParams.get('piece');
+    if (piece) {
+      setTopic(PIECE_TOPIC);
+      setMessage((prev) => prev || `Is "${piece}" still available?`);
+    }
     const similar = searchParams.get('similar');
     if (similar) {
+      setTopic('A commission');
       setMessage((prev) => prev || `I'm interested in a piece similar to "${similar}".`);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -84,14 +90,15 @@ function EnquireForm() {
       {!sent ? (
         <div className={styles.formCard}>
           <div className={styles.field}>
-            <label className={styles.label}>What&rsquo;s this about?</label>
-            <div className={styles.topicRow}>
+            <span className={styles.label} id="enquire-topic">What&rsquo;s this about?</span>
+            <div className={styles.topicRow} role="group" aria-labelledby="enquire-topic">
               {TOPICS.map((label) => (
                 <button
                   key={label}
                   className={`${styles.topicChip} ${topic === label ? styles.active : ''}`}
                   onClick={() => setTopic(label)}
                   type="button"
+                  aria-pressed={topic === label}
                 >
                   {label}
                 </button>
@@ -101,18 +108,19 @@ function EnquireForm() {
 
           <div className={styles.fieldRow}>
             <div className={styles.field}>
-              <label className={styles.label}>Your name</label>
-              <input className={styles.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Chen" />
+              <label className={styles.label} htmlFor="enquire-name">Your name</label>
+              <input id="enquire-name" autoComplete="name" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Chen" />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Email</label>
-              <input className={styles.input} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+              <label className={styles.label} htmlFor="enquire-email">Email</label>
+              <input id="enquire-email" type="email" autoComplete="email" className={styles.input} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             </div>
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Tell me what you have in mind</label>
+            <label className={styles.label} htmlFor="enquire-message">Message</label>
             <textarea
+              id="enquire-message"
               className={styles.textarea}
               rows={6}
               value={message}
@@ -121,7 +129,7 @@ function EnquireForm() {
             />
           </div>
 
-          {error && <span className={styles.errorMsg}>{error}</span>}
+          {error && <span role="alert" className={styles.errorMsg}>{error}</span>}
 
           <div className={styles.submitRow}>
             <Button size="lg" onClick={submitEnquiry} disabled={sending}>

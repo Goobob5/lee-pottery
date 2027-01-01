@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -9,6 +9,7 @@ import { useCart } from '@/lib/cart-context';
 import { useCatalog } from '@/lib/catalog-context';
 import { recommendationsFor } from '@/lib/products';
 import { piecePath } from '@/lib/site';
+import { CHECKOUT_ENABLED, enquirePath, priceLabel } from '@/lib/shop';
 import PieceGallery from './PieceGallery';
 import Button from './Button';
 import styles from './PieceModal.module.css';
@@ -37,10 +38,32 @@ export default function PieceModal() {
   // (behind the layout's Suspense boundary) keeps the shared site layout static.
   const openId = searchParams.get('piece');
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard users land inside the dialog, stay in it, and go back to where they were.
+  useEffect(() => {
+    if (!openId || !dialogRef.current) return;
+    const before = document.activeElement as HTMLElement | null;
+    dialogRef.current.querySelector<HTMLElement>('button')?.focus();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      before?.focus?.();
+    };
+  }, [openId]);
+
   useEffect(() => {
     if (!openId) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') closeModal();
+      if (e.key !== 'Tab') return;
+      const all = dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+      if (!all?.length) return;
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement === edge) {
+        e.preventDefault();
+        (e.shiftKey ? all[all.length - 1] : all[0]).focus();
+      }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -58,9 +81,9 @@ export default function PieceModal() {
     e.stopPropagation();
   }
 
-  function askAboutSimilar() {
-    closeModal();
-    router.push(`/enquire?topic=${encodeURIComponent('A commission')}&similar=${encodeURIComponent(cur!.name)}`);
+  function enquire() {
+    // One navigation: it also drops ?piece, which closes this dialog.
+    router.push(enquirePath(cur!.name, cur!.sold));
   }
 
   // Share the canonical collection URL for this piece — honest wherever the
@@ -88,7 +111,7 @@ export default function PieceModal() {
 
   return (
     <div className={styles.backdrop} onClick={closeModal}>
-      <div className={styles.modal} onClick={stop} data-screen-label="Piece modal">
+      <div className={styles.modal} onClick={stop} data-screen-label="Piece modal" role="dialog" aria-modal="true" aria-labelledby="piece-title" ref={dialogRef}>
         <button onClick={closeModal} aria-label="Close" className={styles.closeBtn}>
           ×
         </button>
@@ -108,7 +131,7 @@ export default function PieceModal() {
                 )}
               </button>
             </div>
-            <h2 className={styles.title}>{cur.name}</h2>
+            <h2 id="piece-title" className={styles.title}>{cur.name}</h2>
             <p className={styles.desc}>{cur.desc}</p>
 
             <div className={styles.note}>
@@ -136,7 +159,13 @@ export default function PieceModal() {
               </div>
             </div>
 
-            {!cur.sold ? (
+            {!cur.sold && !CHECKOUT_ENABLED ? (
+              <div className={styles.buyRow}>
+                <Button size="lg" onClick={enquire}>
+                  Enquire about this piece
+                </Button>
+              </div>
+            ) : !cur.sold ? (
               <>
                 <div className={styles.buyRow}>
                   <span className={styles.price}>${cur.price}</span>
@@ -156,7 +185,7 @@ export default function PieceModal() {
             ) : (
               <div className={styles.soldBox}>
                 <span>This one has found a home.</span>
-                <Button variant="secondary" onClick={askAboutSimilar}>
+                <Button variant="secondary" onClick={enquire}>
                   Ask me about a similar piece
                 </Button>
               </div>
@@ -177,7 +206,7 @@ export default function PieceModal() {
                 <div className={styles.recInfo}>
                   <span className={styles.recLabel}>{r.label}</span>
                   <span className={styles.recName}>{r.product.name}</span>
-                  <span className={styles.recPrice}>{r.product.sold ? 'Sold' : `$${r.product.price}`}</span>
+                  <span className={styles.recPrice}>{priceLabel(r.product)}</span>
                 </div>
               </button>
             ))}
