@@ -3,10 +3,15 @@ import { PRODUCTS, Product } from '@/lib/products';
 import { getStripe } from '@/lib/stripe';
 import { CHECKOUT_SESSION_MINUTES, hasDb, holdForCheckout, releaseHolds } from '@/lib/db';
 import { pieceImageUrl } from '@/lib/site';
+import { CHECKOUT_ENABLED } from '@/lib/shop';
 
 const SHIPPING_CENTS = 2500;
 
 export async function POST(request: NextRequest) {
+  if (!CHECKOUT_ENABLED) {
+    return NextResponse.json({ error: 'Online checkout is closed. Please send an enquiry instead.' }, { status: 403 });
+  }
+
   let ids: unknown;
   let newsletterOptIn = false;
   try {

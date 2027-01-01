@@ -4,6 +4,7 @@ import { useState } from 'react';
 import ProductPhoto from '@/components/ProductPhoto';
 import { useProductModal } from '@/lib/product-modal-context';
 import { useCatalog } from '@/lib/catalog-context';
+import { CHECKOUT_ENABLED } from '@/lib/shop';
 import { FILTER_TYPES } from '@/lib/products';
 import styles from './CollectionPage.module.css';
 
@@ -20,13 +21,14 @@ export default function CollectionGrid() {
         <h1 className={styles.title}>The collection</h1>
         <span className={styles.count}>{list.length} {list.length === 1 ? 'piece' : 'pieces'}</span>
       </div>
-      <p className={styles.subtitle}>Most pieces exist once — when they&rsquo;re gone, they&rsquo;re gone. Small batches are noted.</p>
+      <p className={styles.subtitle}>Most pieces are one of a kind. Tap one to see it, or to ask me about it.</p>
 
       <div className={styles.filters}>
         {FILTER_TYPES.map((label) => (
           <button
             key={label}
             className={`${styles.filterChip} ${filter === label ? styles.active : ''}`}
+            aria-pressed={filter === label}
             onClick={() => setFilter(label)}
           >
             {label}
@@ -46,9 +48,11 @@ export default function CollectionGrid() {
               </div>
               <div className={styles.cardRow}>
                 <span className={styles.cardName}>{p.name}</span>
-                <span className={`${styles.cardPrice} ${p.sold ? styles.priceSold : styles.priceAvailable}`}>
-                  ${p.price}
-                </span>
+                {CHECKOUT_ENABLED && (
+                  <span className={`${styles.cardPrice} ${p.sold ? styles.priceSold : styles.priceAvailable}`}>
+                    ${p.price}
+                  </span>
+                )}
               </div>
               <span className={styles.cardMeta}>{p.meta}</span>
             </button>

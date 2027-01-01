@@ -203,7 +203,7 @@
 
 .scheduleGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 18px;
 }
 @media (max-width: 760px) {
@@ -494,12 +494,12 @@
 }
 .igGrid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
 @media (max-width: 760px) {
   .igGrid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 .igTile {
@@ -522,13 +522,4 @@
 }
 .igTile:hover .igOverlay {
   opacity: 1;
-}
-.igPlaceholderLabel {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  right: 8px;
-  font: 500 11px/1.2 var(--font-sans);
-  color: var(--cobalt-400);
-  text-align: center;
 }

@@ -1,4 +1,5 @@
 import type { Product } from './products';
+import { CHECKOUT_ENABLED } from './shop';
 
 /**
  * The site's public base URL — used for absolute URLs in metadata, the sitemap,
@@ -60,6 +61,21 @@ export function pieceImageUrl(p: Product): string | null {
  */
 export function productJsonLd(p: Product): Record<string, unknown> {
   const image = pieceImageUrl(p);
+  // With nothing for sale online there is no offer to describe, and a Product
+  // without one is an error in Google's eyes. Describe the work itself instead.
+  if (!CHECKOUT_ENABLED) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'VisualArtwork',
+      name: p.name,
+      description: p.desc,
+      url: pieceUrl(p.id),
+      ...(image ? { image: [image] } : {}),
+      ...(p.material ? { artMedium: p.material } : {}),
+      artform: 'Ceramics',
+      creator: { '@type': 'Person', name: 'Richard Lee' },
+    };
+  }
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',

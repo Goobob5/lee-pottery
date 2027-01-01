@@ -1,0 +1,32 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Known security problems in packages (high or worse)
+        run: npm audit --omit=dev --audit-level=high
+  sketchbook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pytest playwright
+      - run: playwright install --with-deps chromium
+      - name: dist matches the source
+        run: python3 sketchbook/build.py && git diff --exit-code -- sketchbook/dist
+      - run: pytest sketchbook/tests -q

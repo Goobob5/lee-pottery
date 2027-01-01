@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useProductModal } from '@/lib/product-modal-context';
+import { CHECKOUT_ENABLED, priceLabel } from '@/lib/shop';
 import type { Product } from '@/lib/products';
 import styles from './LookbookEditorial.module.css';
 
@@ -24,7 +25,7 @@ export default function LookbookEditorial({ products }: { products: Product[] })
       {featured.map((p, i) => {
         const variant = VARIANTS[i % VARIANTS.length];
         const num = String(i + 1).padStart(2, '0');
-        const caption = `${p.meta}${p.sold ? '' : ` · $${p.price}`}`;
+        const caption = `${p.meta}${p.sold || !CHECKOUT_ENABLED ? '' : ` · $${p.price}`}`;
 
         if (variant === 'splitRow') {
           return (
@@ -69,7 +70,7 @@ export default function LookbookEditorial({ products }: { products: Product[] })
           {rest.map((p) => (
             <button key={p.id} className={styles.restRow} onClick={() => openProduct(p.id)}>
               <span className={styles.restName}>{p.name}</span>
-              <span className={styles.restPrice}>{p.sold ? 'Sold' : `$${p.price}`}</span>
+              <span className={styles.restPrice}>{priceLabel(p)}</span>
             </button>
           ))}
         </div>
